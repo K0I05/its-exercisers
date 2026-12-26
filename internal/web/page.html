@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device exerciser</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f7f9; --card: #fff; --text: #1b2027; --soft: #59626e; --line: #d5dae1; --main: #1d4ed8; --bad: #a21c1c; --badbg: #fdeceb; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171b; --card: #1d2126; --text: #e8eaed; --soft: #a3acb8; --line: #3a414a; --main: #7aa2ff; --bad: #ff9b93; --badbg: #3a2020; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; } h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+p { margin: 0 0 12px; } .soft { color: var(--soft); font-size: .92rem; }
+form, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 20px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+label { display: block; font-weight: 600; } label .soft { display: block; font-weight: 400; }
+input[type=text], select, textarea { width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; }
+textarea { font-family: ui-monospace, monospace; font-size: .9rem; min-height: 90px; }
+fieldset { border: 0; padding: 0; margin: 20px 0 0; } legend { font-weight: 600; padding: 0; }
+.choice { display: flex; gap: 10px; font-weight: 400; padding: 8px 0; } .choice input { margin-top: 5px; }
+details { margin: 18px 0; } summary { cursor: pointer; color: var(--main); } details > * + * { margin-top: 14px; }
+button, .button { display: inline-block; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--main); background: var(--main); color: var(--card); cursor: pointer; text-decoration: none; }
+button.plain { background: none; color: var(--main); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+.bad { color: var(--bad); background: var(--badbg); border-radius: 7px; padding: 10px 12px; }
+table { width: 100%; border-collapse: collapse; } td, th { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-top: 1px solid var(--line); }
+td.n { text-align: right; font-variant-numeric: tabular-nums; width: 70px; }
+[hidden] { display: none !important; }
+</style>
+<main>
+<h1>Device exerciser</h1>
+<p class="soft">Tests a device against its NTCIP standard and writes an Excel report. The report is test evidence, not a certification.</p>
+
+<form id="form">
+  <div class="two">
+    <label>Device <select name="Device"><option value="dms">Message sign (NTCIP 1203)</option></select></label>
+    <label>Version of the standard <select name="Version"><option value="1">Version 1 (1997)</option><option value="2" selected>Version 2</option><option value="3">Version 3</option></select></label>
+    <label>Address <input type="text" name="Address" placeholder="10.0.0.5 or 10.0.0.5:161" autocomplete="off" required></label>
+    <label>Community name <input type="text" name="Community" value="public" autocomplete="off"></label>
+  </div>
+  <fieldset>
+    <legend>How far the test goes</legend>
+    <label class="choice"><input type="radio" name="Level" value="read" checked><span>Only read<span class="soft">Nothing on the sign is changed.</span></span></label>
+    <label class="choice"><input type="radio" name="Level" value="store"><span>Also store test messages and settings<span class="soft">Uses empty places only and cleans up after itself. What the sign shows stays the same.</span></span></label>
+    <label class="choice"><input type="radio" name="Level" value="display"><span>Also show test messages on the sign<span class="soft">The sign shows TEST, goes blank, and changes brightness for a few minutes, then gets its own message back. Do not use this on a sign that drivers can see.</span></span></label>
+  </fieldset>
+  <details>
+    <summary>More settings</summary>
+    <div class="two">
+      <label>Community name for writing <span class="soft">When it is another one.</span><input type="text" name="WriteCommunity" autocomplete="off"></label>
+      <label>Administrator's community name <span class="soft">Only to read the access settings.</span><input type="text" name="AdminCommunity" autocomplete="off"></label>
+      <label>Message number to test with <span class="soft">Has to be empty. Otherwise the last empty one is used.</span><input type="text" name="Slot" inputmode="numeric"></label>
+      <label>Options the sign must have <span class="soft">Requirement numbers or names such as fonts, graphics, schedule.</span><input type="text" name="Require"></label>
+    </div>
+    <label>Values you expect <span class="soft">From the specification or the sign itself, one per line.</span><textarea name="Expect" placeholder="vmsSignWidthPixels = 128&#10;numFonts >= 4"></textarea></label>
+    <label class="choice"><input type="checkbox" name="Quick"><span>Quick<span class="soft">Does not read through every object. For slow connections.</span></span></label>
+  </details>
+  <button id="go">Start the test</button>
+</form>
+
+<div id="busy" class="panel" hidden>
+  <p id="step" role="status"></p>
+  <button id="stop" class="plain" type="button">Stop and put the sign back</button>
+</div>
+<p id="error" class="bad" role="alert" hidden></p>
+<section id="result" class="panel" hidden>
+  <h2 style="margin-top:0">Result</h2>
+  <div id="warnings"></div>
+  <table id="counts"></table>
+  <p style="margin-top:18px"><a class="button" href="/report.xlsx">Download the Excel report</a></p>
+  <h2 id="failedTitle">What failed</h2>
+  <table id="failed"></table>
+</section>
+</main>
+<script>
+const token = {{.Token}}, $ = id => document.getElementById(id);
+let watching = false;
+function row(table, cells, classes = []) {
+  const tr = table.insertRow();
+  cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (classes[i]) td.className = classes[i]; });
+}
+function error(text) { $('error').textContent = text; $('error').hidden = !text; }
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Token': token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  if (!r.ok) throw new Error((await r.text()).trim());
+}
+async function look() {
+  let s;
+  try { s = await (await fetch('/state')).json(); }
+  catch { error('The program was closed. Start it again and reload this page.'); $('busy').hidden = true; return; }
+  $('busy').hidden = !s.Running; $('go').disabled = s.Running;
+  $('step').textContent = s.Stopping ? 'Stopping, and putting the sign back.' : s.Step;
+  $('stop').disabled = s.Stopping;
+  error(s.Failure ? s.Failure[0].toUpperCase() + s.Failure.slice(1) : '');
+  $('result').hidden = !s.Ready;
+  if (s.Ready) {
+    for (const id of ['counts', 'failed', 'warnings']) $(id).replaceChildren();
+    const notes = (s.Stopped ? ['The test did not finish: ' + s.Stopped + '.'] : []).concat(s.Warnings || []);
+    for (const w of notes) { const p = document.createElement('p'); p.className = 'bad'; p.textContent = w; $('warnings').append(p); }
+    for (const c of s.Counts) row($('counts'), [c.Name, c.Count], ['', 'n']);
+    $('failedTitle').textContent = s.Failed ? 'What failed' : 'Nothing failed';
+    for (const f of s.Failed || []) row($('failed'), [f.Number, f.Title, f.Why]);
+  }
+  if (s.Running) setTimeout(look, 700); else watching = false;
+}
+function watch() { if (!watching) { watching = true; look(); } }
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); error('');
+  const data = Object.fromEntries(new FormData(e.target)); data.Quick = !!data.Quick;
+  if (data.Level === 'display' && !confirm('The sign will show test messages. Is it safe to do that now?')) return;
+  try { await post('/start', data); watch(); } catch (x) { error(x.message); }
+});
+$('stop').addEventListener('click', () => post('/stop').catch(x => error(x.message)));
+watch();
+</script>
+</html>
