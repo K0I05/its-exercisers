@@ -23,7 +23,7 @@ func Address(s string) (string, error) {
 	if ip := net.ParseIP(strings.Trim(s, "[]")); ip != nil {
 		return net.JoinHostPort(ip.String(), "161"), nil
 	}
-	if _, _, err := net.SplitHostPort(s); err == nil {
+	if host, port, err := net.SplitHostPort(s); err == nil && host != "" && port != "" && !strings.ContainsAny(s, " /") {
 		return s, nil
 	}
 	if strings.ContainsAny(s, " /:") {

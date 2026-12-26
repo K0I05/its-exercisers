@@ -480,7 +480,7 @@ func (s *sign) graphics() {
 		s.Fail("3.5.1.4.1", "dmsGraphicNumEntries says %d graphics are stored, and %d can be read", stored, n)
 	}
 	if n == 0 {
-		s.Skip(read+" "+id, "No graphic is stored")
+		s.Skip(read+" "+id, "The sign had no graphics of its own to read")
 		return
 	}
 	if !s.Failed(read) {

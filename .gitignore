@@ -1,0 +1,4 @@
+*.xlsx
+/exerciser
+/exerciser.exe
+/dist/

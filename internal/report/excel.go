@@ -95,10 +95,14 @@ func (b *book) table(sheet string, rows int, columns ...column) {
 	b.check(b.SetRowHeight(sheet, 1, 24))
 	b.check(b.SetPanes(sheet, &excelize.Panes{Freeze: true, YSplit: 1, TopLeftCell: "A2", ActivePane: "bottomLeft"}))
 	b.check(b.AutoFilter(sheet, "A1:"+cell(len(columns), max(2, rows+1)), nil))
-	landscape, wide, high, first := "landscape", 1, 0, "$1:$1"
-	b.check(b.SetPageLayout(sheet, &excelize.PageLayoutOptions{Orientation: &landscape, FitToWidth: &wide, FitToHeight: &high}))
+	b.printed(sheet)
+	b.check(b.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: "'" + sheet + "'!$1:$1", Scope: sheet}))
+}
+
+// printed makes a sheet one page wide on paper.
+func (b *book) printed(sheet string) {
+	b.check(b.SetPageLayout(sheet, &excelize.PageLayoutOptions{Orientation: ptr("landscape"), FitToWidth: ptr(1), FitToHeight: ptr(0)}))
 	b.check(b.SetSheetProps(sheet, &excelize.SheetPropsOptions{FitToPage: ptr(true)}))
-	b.check(b.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: "'" + sheet + "'!" + first, Scope: sheet}))
 }
 
 func ptr[T any](v T) *T { return &v }
@@ -119,6 +123,7 @@ func Write(w io.Writer, r *exercise.Report) error {
 	b.check(b.SetDefaultFont(font))
 	wrap := &excelize.Alignment{Vertical: "top", WrapText: true}
 	top := &excelize.Alignment{Vertical: "top"}
+	number := &excelize.Alignment{Vertical: "top", Horizontal: "right", Indent: 1}
 	line := []excelize.Border{{Type: "bottom", Color: "D9DCE1", Style: 1}}
 	b.style("title", excelize.Style{Font: &excelize.Font{Size: 18, Bold: true}})
 	b.style("section", excelize.Style{Font: &excelize.Font{Size: 12, Bold: true}})
@@ -127,9 +132,9 @@ func Write(w io.Writer, r *exercise.Report) error {
 	b.style("warn", excelize.Style{Alignment: wrap, Font: &excelize.Font{Bold: true, Color: "7F1D1D"}, Fill: excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{"FDE8E6"}}})
 	b.style("head", excelize.Style{Alignment: &excelize.Alignment{Vertical: "center"}, Font: &excelize.Font{Bold: true, Color: "FFFFFF"}, Fill: excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{"1F2937"}}})
 	b.style("text", excelize.Style{Alignment: wrap, Border: line})
-	b.style("number", excelize.Style{Alignment: top, Border: line, NumFmt: 1})
-	b.style("total", excelize.Style{Alignment: top, NumFmt: 1, Font: &excelize.Font{Bold: true}, Border: []excelize.Border{{Type: "top", Color: "1F2937", Style: 1}}})
-	b.style("link", excelize.Style{Alignment: top, Border: line, NumFmt: 1, Font: &excelize.Font{Color: "1D4ED8", Underline: "single"}})
+	b.style("number", excelize.Style{Alignment: number, Border: line, NumFmt: 1})
+	b.style("total", excelize.Style{Alignment: number, NumFmt: 1, Font: &excelize.Font{Bold: true}, Border: []excelize.Border{{Type: "top", Color: "1F2937", Style: 1}}})
+	b.style("link", excelize.Style{Alignment: number, Border: line, NumFmt: 1, Font: &excelize.Font{Color: "1D4ED8", Underline: "single"}})
 	b.style("bad", excelize.Style{Alignment: wrap, Border: line, Font: &excelize.Font{Color: "7F1D1D", Bold: true}})
 	for v, c := range colors {
 		b.style(string(v), excelize.Style{Alignment: top, Border: line, Font: &excelize.Font{Bold: true, Color: c[1]}, Fill: excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{c[0]}}})
@@ -155,6 +160,7 @@ func (b *book) summary(r *exercise.Report, at map[int]int) {
 		b.check(b.SetColWidth(s, name, name, width))
 	}
 	b.check(b.SetSheetView(s, 0, &excelize.ViewOptions{ShowGridLines: ptr(false)}))
+	b.printed(s)
 	b.put(s, 1, 1, r.Title+" test report", "title")
 	b.check(b.SetRowHeight(s, 1, 28))
 	row := 2
@@ -358,12 +364,13 @@ func (b *book) about(r *exercise.Report) {
 	const s = "About"
 	_, err := b.NewSheet(s)
 	b.check(err)
+	b.printed(s)
 	b.check(b.SetColWidth(s, "A", "A", 130))
 	b.check(b.SetSheetView(s, 0, &excelize.ViewOptions{ShowGridLines: ptr(false)}))
 	lines := []struct{ text, style string }{
 		{"How to read this report", "section"},
 		{"Results has one line for every requirement, Values the values that were read for each, Objects every object of the standard and whether the sign has it, and Exchanges every request that was sent with its answer. The exchange numbers link to that last sheet.", "plain"},
-		{"Numbers such as 3.5.1.1.1 are requirement numbers of the standard, and numbers such as C.3.1.1 its own test cases. Version 1 has no numbered requirements; there the number is the section of its conformance group, and the test cases are those of version 03 for the same function.", "plain"},
+		{"Numbers such as 3.5.1.1.1 are requirement numbers of the standard, and numbers such as C.3.1.1 its own test cases. Version 1 has no numbered requirements; there the number is the section of its conformance group. The test cases are those of version 03, also for the older versions, which have none of their own.", "plain"},
 		{"", "plain"},
 		{"What this program cannot tell", "section"},
 		{"It sees what the sign says, not what the sign does. Whether the right pixels light up, whether values match the real size of the sign, and whether faults are noticed needs a person.", "plain"},
