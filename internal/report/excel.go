@@ -134,6 +134,7 @@ func Write(w io.Writer, r *exercise.Report) error {
 	b.style("text", excelize.Style{Alignment: wrap, Border: line})
 	b.style("number", excelize.Style{Alignment: number, Border: line, NumFmt: 1})
 	b.style("total", excelize.Style{Alignment: number, NumFmt: 1, Font: &excelize.Font{Bold: true}, Border: []excelize.Border{{Type: "top", Color: "1F2937", Style: 1}}})
+	b.style("totalname", excelize.Style{Font: &excelize.Font{Bold: true}, Border: []excelize.Border{{Type: "top", Color: "1F2937", Style: 1}}})
 	b.style("link", excelize.Style{Alignment: number, Border: line, NumFmt: 1, Font: &excelize.Font{Color: "1D4ED8", Underline: "single"}})
 	b.style("bad", excelize.Style{Alignment: wrap, Border: line, Font: &excelize.Font{Color: "7F1D1D", Bold: true}})
 	for v, c := range colors {
@@ -207,7 +208,7 @@ func (b *book) summary(r *exercise.Report, at map[int]int) {
 		b.put(s, 3, row, meaning[v], "text")
 		row++
 	}
-	b.put(s, 1, row, "Total", "total")
+	b.put(s, 1, row, "Total", "totalname")
 	b.formula(s, 2, row, fmt.Sprintf("SUM(B%d:B%d)", start, row-1), len(r.Results), "total")
 	b.put(s, 3, row, "", "total")
 	row += 2
