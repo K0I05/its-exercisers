@@ -1,0 +1,196 @@
+# Derived from NTCIP 1203:1997 and NTCIP 1201:1996. Used by permission of AASHTO / ITE / NEMA.
+# Written by tools/mibgen from the published MIB files; do not edit.
+# name	oid	type	range or size	enumeration	access	status	index
+maxAuxIODigital	1.3.6.1.4.1.1206.2.1.1.1	integer	0..255		read-only	mandatory	
+maxAuxIOAnalog	1.3.6.1.4.1.1206.2.1.1.2	integer	0..255		read-only	mandatory	
+auxIOPortType	1.3.6.1.4.1.1206.2.1.1.3.1.1	integer		other=1 analog=2 digital=3	read-only	mandatory	auxIOPortType auxIOPortNumber
+auxIOPortNumber	1.3.6.1.4.1.1206.2.1.1.3.1.2	integer	1..255		read-only	mandatory	auxIOPortType auxIOPortNumber
+auxIODescription	1.3.6.1.4.1.1206.2.1.1.3.1.3	octets	0..50		read-write	mandatory	auxIOPortType auxIOPortNumber
+auxIOResolution	1.3.6.1.4.1.1206.2.1.1.3.1.4	integer	1..255		read-write	mandatory	auxIOPortType auxIOPortNumber
+auxIOValue	1.3.6.1.4.1.1206.2.1.1.3.1.5	integer	0..4294967295		read-write	mandatory	auxIOPortType auxIOPortNumber
+auxIOPortDirection	1.3.6.1.4.1.1206.2.1.1.3.1.6	integer		output=1 input=2 bidirectional=3	read-write	mandatory	auxIOPortType auxIOPortNumber
+dynamicObjectPersistence	1.3.6.1.4.1.1206.4.1.2.2.1	integer	0..65535		read-write	mandatory	
+maxGroupAddresses	1.3.6.1.4.1.1206.4.1.2.3.1	integer	0..255		read-only	mandatory	
+hdlcGroupAddressIndex	1.3.6.1.4.1.1206.4.1.2.3.2.1.1	integer	0..255		read-only	mandatory	hdlcGroupAddressIndex
+hdlcGroupAddress	1.3.6.1.4.1.1206.4.1.2.3.2.1.2	integer			read-write	mandatory	hdlcGroupAddressIndex
+dmsSignAccess	1.3.6.1.4.1.1206.4.2.3.1.1	integer	0..255		read-only	mandatory	
+dmsSignType	1.3.6.1.4.1.1206.4.2.3.1.2	integer		other=1 bos=2 cms=3 vmsChar=4 vmsLine=5 vmsFull=6 portableOther=129 portableBOS=130 portableCMS=131 portableVMSChar=132 portableVMSLine=133 portableVMSFull=134	read-only	mandatory	
+dmsSignHeight	1.3.6.1.4.1.1206.4.2.3.1.3	integer	0..65535		read-only	mandatory	
+dmsSignWidth	1.3.6.1.4.1.1206.4.2.3.1.4	integer	0..65535		read-only	mandatory	
+dmsHorizontalBorder	1.3.6.1.4.1.1206.4.2.3.1.5	integer	0..65535		read-only	mandatory	
+dmsVerticalBorder	1.3.6.1.4.1.1206.4.2.3.1.6	integer	0..65535		read-only	mandatory	
+dmsLegend	1.3.6.1.4.1.1206.4.2.3.1.7	integer		other=1 noLegend=2 legendExists=3	read-only	mandatory	
+dmsBeaconType	1.3.6.1.4.1.1206.4.2.3.1.8	integer		other=1 none=2 oneBeacon=3 twoBeaconSyncFlash=4 twoBeaconsOppFlash=5 fourBeaconSyncFlash=6 fourBeaconAltRowFlash=7 fourBeaconAltColumnFlash=8 fourBeaconAltDiagonalFlash=9 fourBeaconNoSyncFlash=10 oneBeaconStrobe=11 twoBeaconStrobe=12 fourBeaconStrobe=13	read-only	mandatory	
+dmsSignTechnology	1.3.6.1.4.1.1206.4.2.3.1.9	integer	0..65535		read-only	mandatory	
+vmsCharacterHeightPixels	1.3.6.1.4.1.1206.4.2.3.2.1	integer	0..255		read-only	mandatory	
+vmsCharacterWidthPixels	1.3.6.1.4.1.1206.4.2.3.2.2	integer	0..255		read-only	mandatory	
+vmsSignHeightPixels	1.3.6.1.4.1.1206.4.2.3.2.3	integer	0..65535		read-only	mandatory	
+vmsSignWidthPixels	1.3.6.1.4.1.1206.4.2.3.2.4	integer	0..65535		read-only	mandatory	
+vmsHorizontalPitch	1.3.6.1.4.1.1206.4.2.3.2.5	integer	0..255		read-only	mandatory	
+vmsVerticalPitch	1.3.6.1.4.1.1206.4.2.3.2.6	integer	0..255		read-only	mandatory	
+numFonts	1.3.6.1.4.1.1206.4.2.3.3.1	integer	0..255		read-only	mandatory	
+fontIndex	1.3.6.1.4.1.1206.4.2.3.3.2.1.1	integer	1..255		read-only	mandatory	fontIndex
+fontNumber	1.3.6.1.4.1.1206.4.2.3.3.2.1.2	integer	1..255		read-write	mandatory	fontIndex
+fontName	1.3.6.1.4.1.1206.4.2.3.3.2.1.3	octets	0..64		read-write	mandatory	fontIndex
+fontHeight	1.3.6.1.4.1.1206.4.2.3.3.2.1.4	integer	0..255		read-write	mandatory	fontIndex
+fontCharSpacing	1.3.6.1.4.1.1206.4.2.3.3.2.1.5	integer	0..255		read-write	mandatory	fontIndex
+fontLineSpacing	1.3.6.1.4.1.1206.4.2.3.3.2.1.6	integer	0..255		read-write	mandatory	fontIndex
+fontVersionID	1.3.6.1.4.1.1206.4.2.3.3.2.1.7	integer	0..65535		read-only	mandatory	fontIndex
+maxFontCharacters	1.3.6.1.4.1.1206.4.2.3.3.3	integer	1..65535		read-only	mandatory	
+characterNumber	1.3.6.1.4.1.1206.4.2.3.3.4.1.1	integer	1..65535		read-only	mandatory	fontIndex characterNumber
+characterWidth	1.3.6.1.4.1.1206.4.2.3.3.4.1.2	integer	0..255		read-write	mandatory	fontIndex characterNumber
+characterBitmap	1.3.6.1.4.1.1206.4.2.3.3.4.1.3	octets			read-write	mandatory	fontIndex characterNumber
+defaultBackgroundColor	1.3.6.1.4.1.1206.4.2.3.4.1	integer	0..255		read-write	mandatory	
+defaultForegroundColor	1.3.6.1.4.1.1206.4.2.3.4.2	integer	0..255		read-write	mandatory	
+defaultFlashOn	1.3.6.1.4.1.1206.4.2.3.4.3	integer	0..255		read-write	optional	
+defaultFlashOff	1.3.6.1.4.1.1206.4.2.3.4.4	integer	0..255		read-write	optional	
+defaultFont	1.3.6.1.4.1.1206.4.2.3.4.5	integer	1..255		read-write	mandatory	
+defaultJustificationLine	1.3.6.1.4.1.1206.4.2.3.4.6	integer		other=1 left=2 center=3 right=4 full=5	read-write	mandatory	
+defaultJustificationPage	1.3.6.1.4.1.1206.4.2.3.4.7	integer		other=1 top=2 middle=3 bottom=4	read-write	mandatory	
+defaultPageOnTime	1.3.6.1.4.1.1206.4.2.3.4.8	integer	1..255		read-write	mandatory	
+defaultPageOffTime	1.3.6.1.4.1.1206.4.2.3.4.9	integer	0..255		read-write	mandatory	
+defaultCharacterSet	1.3.6.1.4.1.1206.4.2.3.4.10	integer		other=1 eightBit=2	read-write	mandatory	
+dmsNumPermanentMsg	1.3.6.1.4.1.1206.4.2.3.5.1	integer	0..65535		read-only	mandatory	
+dmsNumChangeableMsg	1.3.6.1.4.1.1206.4.2.3.5.2	integer	0..65535		read-only	mandatory	
+dmsMaxChangeableMsg	1.3.6.1.4.1.1206.4.2.3.5.3	integer	0..65535		read-only	mandatory	
+dmsFreeChangeableMemory	1.3.6.1.4.1.1206.4.2.3.5.4	integer	0..4294967295		read-only	mandatory	
+dmsNumVolatileMsg	1.3.6.1.4.1.1206.4.2.3.5.5	integer	0..65535		read-only	mandatory	
+dmsMaxVolatileMsg	1.3.6.1.4.1.1206.4.2.3.5.6	integer	0..65535		read-only	mandatory	
+dmsFreeVolatileMemory	1.3.6.1.4.1.1206.4.2.3.5.7	integer	0..4294967295		read-only	mandatory	
+dmsMessageMemoryType	1.3.6.1.4.1.1206.4.2.3.5.8.1.1	integer		other=1 permanent=2 changeable=3 volatile=4 currentBuffer=5 schedule=6	read-only	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsMessageNumber	1.3.6.1.4.1.1206.4.2.3.5.8.1.2	integer	1..65535		read-only	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsMessageMultiString	1.3.6.1.4.1.1206.4.2.3.5.8.1.3	octets			read-write	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsMessageOwner	1.3.6.1.4.1.1206.4.2.3.5.8.1.4	octets	0..127		read-write	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsMessageCRC	1.3.6.1.4.1.1206.4.2.3.5.8.1.5	integer	0..65535		read-only	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsMessageBeacon	1.3.6.1.4.1.1206.4.2.3.5.8.1.6	integer	0..1		read-write	optional	dmsMessageMemoryType dmsMessageNumber
+dmsMessagePixelService	1.3.6.1.4.1.1206.4.2.3.5.8.1.7	integer	0..1		read-write	optional	dmsMessageMemoryType dmsMessageNumber
+dmsMessageRunTimePriority	1.3.6.1.4.1.1206.4.2.3.5.8.1.8	integer	1..255		read-write	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsMessageStatus	1.3.6.1.4.1.1206.4.2.3.5.8.1.9	integer		notUsed=1 modifying=2 validating=3 valid=4 error=5 modifyReq=6 validateReq=7 notUsedReq=8	read-write	mandatory	dmsMessageMemoryType dmsMessageNumber
+dmsValidateMessageError	1.3.6.1.4.1.1206.4.2.3.5.9	integer		other=1 none=2 beacons=3 pixelService=4 syntaxMULTI=5	read-only	mandatory	
+dmsControlMode	1.3.6.1.4.1.1206.4.2.3.6.1	integer		other=1 local=2 external=3 central=4 centralOverride=5 simulation=6	read-write	mandatory	
+dmsSWReset	1.3.6.1.4.1.1206.4.2.3.6.2	integer	0..1		read-write	optional	
+dmsActivateMessage	1.3.6.1.4.1.1206.4.2.3.6.3	octets	12..12		read-write	mandatory	
+dmsMessageTimeRemaining	1.3.6.1.4.1.1206.4.2.3.6.4	integer	0..65535		read-write	optional	
+dmsMsgTableSource	1.3.6.1.4.1.1206.4.2.3.6.5	octets	5..5		read-only	mandatory	
+dmsMsgRequesterID	1.3.6.1.4.1.1206.4.2.3.6.6	ipaddress			read-only	mandatory	
+dmsMsgSourceMode	1.3.6.1.4.1.1206.4.2.3.6.7	integer		other=1 local=2 external=3 otherCom1=4 otherCom2=5 otherCom3=6 otherCom4=7 central=8 timebasedScheduler=9 powerRecovery=10 reset=11 commLoss=12 powerLoss=13 endDuration=14	read-only	mandatory	
+dmsShortPowerRecoveryMessage	1.3.6.1.4.1.1206.4.2.3.6.8	octets	5..5		read-write	optional	
+dmsLongPowerRecoveryMessage	1.3.6.1.4.1.1206.4.2.3.6.9	octets	5..5		read-write	optional	
+dmsShortPowerLossTime	1.3.6.1.4.1.1206.4.2.3.6.10	integer	0..65535		read-write	optional	
+dmsResetMessage	1.3.6.1.4.1.1206.4.2.3.6.11	octets	5..5		read-write	optional	
+dmsCommunicationsLossMessage	1.3.6.1.4.1.1206.4.2.3.6.12	octets	5..5		read-write	optional	
+dmsTimeCommLoss	1.3.6.1.4.1.1206.4.2.3.6.13	integer	0..65535		read-write	optional	
+dmsPowerLossMessage	1.3.6.1.4.1.1206.4.2.3.6.14	octets	5..5		read-write	optional	
+dmsEndDurationMessage	1.3.6.1.4.1.1206.4.2.3.6.15	octets	5..5		read-write	optional	
+dmsMemoryMgmt	1.3.6.1.4.1.1206.4.2.3.6.16	integer		other=1 normal=2 clearChangeableMessages=3 clearVolatileMessages=4	read-write	optional	
+dmsActivateMsgError	1.3.6.1.4.1.1206.4.2.3.6.17	integer		other=1 none=2 priority=3 underValidation=4 memoryType=5 messageNumber=6 messageCRC=7 syntaxMULTI=8 localMode=9	read-only	mandatory	
+dmsMultiSyntaxError	1.3.6.1.4.1.1206.4.2.3.6.18	integer		other=1 none=2 unsupportedTag=3 unsupportedTagValue=4 textTooBig=5 fontNotDefined=6 characterNotDefined=7 fieldDeviceNotExist=8 fieldDeviceError=9 flashRegionError=10 tagConflict=11 tooManyPages=12	read-only	mandatory	
+dmsMultiSyntaxErrorPosition	1.3.6.1.4.1.1206.4.2.3.6.19	integer	0..65535		read-only	mandatory	
+dmsMultiOtherErrorDescription	1.3.6.1.4.1.1206.4.2.3.6.20	octets	0..50		read-write	optional	
+vmsPixelServiceDuration	1.3.6.1.4.1.1206.4.2.3.6.21	integer	0..65535		read-write	optional	
+vmsPixelServiceFrequency	1.3.6.1.4.1.1206.4.2.3.6.22	integer	0..1440		read-write	optional	
+vmsPixelServiceTime	1.3.6.1.4.1.1206.4.2.3.6.23	integer	0..1440		read-write	optional	
+dmsIllumControl	1.3.6.1.4.1.1206.4.2.3.7.1	integer		other=1 photocell=2 timer=3 manual=4	read-write	mandatory	
+dmsIllumMaxPhotocellLevel	1.3.6.1.4.1.1206.4.2.3.7.2	integer	0..65535		read-only	mandatory	
+dmsIllumPhotocellLevelStatus	1.3.6.1.4.1.1206.4.2.3.7.3	integer	0..65535		read-only	mandatory	
+dmsIllumNumBrightLevels	1.3.6.1.4.1.1206.4.2.3.7.4	integer	0..255		read-only	mandatory	
+dmsIllumBrightLevelStatus	1.3.6.1.4.1.1206.4.2.3.7.5	integer	0..255		read-only	mandatory	
+dmsIllumManLevel	1.3.6.1.4.1.1206.4.2.3.7.6	integer	0..255		read-write	mandatory	
+dmsIllumBrightnessValues	1.3.6.1.4.1.1206.4.2.3.7.7	octets			read-write	mandatory	
+dmsIllumBrightnessValuesError	1.3.6.1.4.1.1206.4.2.3.7.8	integer		other=1 none=2 photocellGap=3 negativeSlope=4 tooManyLevels=5 invalidData=6	read-only	mandatory	
+dmsIllumLightOutputStatus	1.3.6.1.4.1.1206.4.2.3.7.9	integer	0..65535		read-only	optional	
+numActionTableEntries	1.3.6.1.4.1.1206.4.2.3.8.1	integer	0..255		read-only	mandatory	
+dmsActionIndex	1.3.6.1.4.1.1206.4.2.3.8.2.1.1	integer	1..255		read-only	mandatory	dmsActionIndex
+dmsActionMsgCode	1.3.6.1.4.1.1206.4.2.3.8.2.1.2	octets	5..5		read-write	mandatory	dmsActionIndex
+statMultiFieldRows	1.3.6.1.4.1.1206.4.2.3.9.1	integer	0..255		read-only	mandatory	
+statMultiFieldIndex	1.3.6.1.4.1.1206.4.2.3.9.2.1.1	integer	1..255		read-only	mandatory	statMultiFieldIndex
+statMultiFieldCode	1.3.6.1.4.1.1206.4.2.3.9.2.1.2	integer	1..255		read-only	mandatory	statMultiFieldIndex
+statMultiCurrentFieldValue	1.3.6.1.4.1.1206.4.2.3.9.2.1.3	octets	0..50		read-only	mandatory	statMultiFieldIndex
+dmsCurrentSpeed	1.3.6.1.4.1.1206.4.2.3.9.3	integer	0..255		read-only	optional	
+dmsCurrentSpeedLimit	1.3.6.1.4.1.1206.4.2.3.9.4	integer	0..255		read-write	optional	
+watchdogFailureCount	1.3.6.1.4.1.1206.4.2.3.9.5	counter			read-only	optional	
+dmsStatDoorOpen	1.3.6.1.4.1.1206.4.2.3.9.6	integer	0..255		read-only	optional	
+shortErrorStatus	1.3.6.1.4.1.1206.4.2.3.9.7.1	integer	0..65535		read-only	mandatory	
+pixelFailureTableNumRows	1.3.6.1.4.1.1206.4.2.3.9.7.2	integer	0..65535		read-only	mandatory	
+pixelFailureDetectionType	1.3.6.1.4.1.1206.4.2.3.9.7.3.1.1	integer		other=1 pixelTest=2 messageDisplay=3	read-only	mandatory	pixelFailureDetectionType pixelFailureIndex
+pixelFailureIndex	1.3.6.1.4.1.1206.4.2.3.9.7.3.1.2	integer	1..65535		read-only	mandatory	pixelFailureDetectionType pixelFailureIndex
+pixelFailureXLocation	1.3.6.1.4.1.1206.4.2.3.9.7.3.1.3	integer	1..65535		read-only	mandatory	pixelFailureDetectionType pixelFailureIndex
+pixelFailureYLocation	1.3.6.1.4.1.1206.4.2.3.9.7.3.1.4	integer	1..65535		read-only	mandatory	pixelFailureDetectionType pixelFailureIndex
+pixelFailureStatus	1.3.6.1.4.1.1206.4.2.3.9.7.3.1.5	integer	0..255		read-only	mandatory	pixelFailureDetectionType pixelFailureIndex
+pixelTestActivation	1.3.6.1.4.1.1206.4.2.3.9.7.4	integer		other=1 noTest=2 test=3 clearTable=4	read-write	mandatory	
+lampFailureStuckOn	1.3.6.1.4.1.1206.4.2.3.9.7.5	octets	0..255		read-only	mandatory	
+lampFailureStuckOff	1.3.6.1.4.1.1206.4.2.3.9.7.6	octets	0..255		read-only	mandatory	
+lampTestActivation	1.3.6.1.4.1.1206.4.2.3.9.7.7	integer		other=1 noTest=2 test=3	read-write	mandatory	
+fanFailures	1.3.6.1.4.1.1206.4.2.3.9.7.8	octets	0..4		read-only	optional	
+fanTestActivation	1.3.6.1.4.1.1206.4.2.3.9.7.9	integer		other=1 noTest=2 test=3	read-write	optional	
+controllerErrorStatus	1.3.6.1.4.1.1206.4.2.3.9.7.10	integer	0..255		read-only	mandatory	
+signVolts	1.3.6.1.4.1.1206.4.2.3.9.8.1	integer	0..65535		read-only	optional	
+lowFuelThreshold	1.3.6.1.4.1.1206.4.2.3.9.8.2	integer	0..255		read-write	optional	
+fuelLevel	1.3.6.1.4.1.1206.4.2.3.9.8.3	integer	0..100		read-only	optional	
+engineRPM	1.3.6.1.4.1.1206.4.2.3.9.8.4	integer	0..255		read-only	optional	
+lineVolts	1.3.6.1.4.1.1206.4.2.3.9.8.5	integer	0..255		read-only	optional	
+powerSource	1.3.6.1.4.1.1206.4.2.3.9.8.6	integer		other=1 powerShutdown=2 noSignPower=3 acLine=4 generator=5 solar=6 battery=7	read-only	mandatory	
+tempMinCtrlCabinet	1.3.6.1.4.1.1206.4.2.3.9.9.1	integer	-128..127		read-only	optional	
+tempMaxCtrlCabinet	1.3.6.1.4.1.1206.4.2.3.9.9.2	integer	-128..127		read-only	optional	
+tempMinAmbient	1.3.6.1.4.1.1206.4.2.3.9.9.3	integer	-128..127		read-only	optional	
+tempMaxAmbient	1.3.6.1.4.1.1206.4.2.3.9.9.4	integer	-128..127		read-only	optional	
+tempMinSignHousing	1.3.6.1.4.1.1206.4.2.3.9.9.5	integer	-128..127		read-only	optional	
+tempMaxSignHousing	1.3.6.1.4.1.1206.4.2.3.9.9.6	integer	0..255		read-only	optional	
+globalSetIDParameter	1.3.6.1.4.1.1206.4.2.6.1.1	integer	0..65535		read-only	optional	
+globalMaxModules	1.3.6.1.4.1.1206.4.2.6.1.2	integer	0..255		read-only	mandatory	
+moduleNumber	1.3.6.1.4.1.1206.4.2.6.1.3.1.1	integer	1..255		read-only	mandatory	moduleNumber
+moduleDeviceNode	1.3.6.1.4.1.1206.4.2.6.1.3.1.2	oid			read-only	mandatory	moduleNumber
+moduleMake	1.3.6.1.4.1.1206.4.2.6.1.3.1.3	octets			read-only	mandatory	moduleNumber
+moduleModel	1.3.6.1.4.1.1206.4.2.6.1.3.1.4	octets			read-only	mandatory	moduleNumber
+moduleVersion	1.3.6.1.4.1.1206.4.2.6.1.3.1.5	octets			read-only	mandatory	moduleNumber
+moduleType	1.3.6.1.4.1.1206.4.2.6.1.3.1.6	integer		other=1 hardware=2 software=3	read-only	mandatory	moduleNumber
+dbCreateTransaction	1.3.6.1.4.1.1206.4.2.6.2.1	integer		normal=1 transaction=2 verifying=3 done=6	read-write	mandatory	
+dbErrorType	1.3.6.1.4.1.1206.4.2.6.2.2	integer		tooBig=1 noSuchName=2 badValue=3 readOnly=4 genError=5 updateError=6 noError=7	read-only	deprecated	
+dbErrorID	1.3.6.1.4.1.1206.4.2.6.2.3	oid			read-only	deprecated	
+dbTransactionID	1.3.6.1.4.1.1206.4.2.6.2.4	integer	0..255		read-write	deprecated	
+dbMakeID	1.3.6.1.4.1.1206.4.2.6.2.5	integer	0..255		read-only	deprecated	
+dbVerifyStatus	1.3.6.1.4.1.1206.4.2.6.2.6	integer		notDone=0 doneWithError=1 doneWithNoError=2	read-only	mandatory	
+dbVerifyError	1.3.6.1.4.1.1206.4.2.6.2.7	octets	0..255		read-only	mandatory	
+globalTime	1.3.6.1.4.1.1206.4.2.6.3.1	counter			read-write	mandatory	
+globalDaylightSaving	1.3.6.1.4.1.1206.4.2.6.3.2	integer		other=1 disableDST=2 enableUSDST=3	read-write	mandatory	
+maxTimeBaseScheduleEntries	1.3.6.1.4.1.1206.4.2.6.3.3.1	integer	0..65535		read-only	mandatory	
+timeBaseScheduleNumber	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.1	integer	1..65535		read-only	mandatory	timeBaseScheduleNumber
+timeBaseScheduleMonth	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.2	integer	0..65535		read-write	mandatory	timeBaseScheduleNumber
+timeBaseScheduleDay	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.3	integer	0..255		read-write	mandatory	timeBaseScheduleNumber
+timeBaseScheduleDate	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.4	integer	0..4294967295		read-write	mandatory	timeBaseScheduleNumber
+timeBaseScheduleDayPlan	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.5	integer	1..255		read-write	mandatory	timeBaseScheduleNumber
+maxDayPlans	1.3.6.1.4.1.1206.4.2.6.3.3.3	integer	1..255		read-only	mandatory	
+maxDayPlanEvents	1.3.6.1.4.1.1206.4.2.6.3.3.4	integer	1..255		read-only	mandatory	
+dayPlanNumber	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.1	integer	1..255		read-only	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanEventNumber	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.2	integer	1..255		read-only	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanHour	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.3	integer	0..23		read-write	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanMinute	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.4	integer	0..59		read-write	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanActionNumberOID	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.5	oid			read-write	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanStatus	1.3.6.1.4.1.1206.4.2.6.3.3.6	integer	0..255		read-only	mandatory	
+globalLocalTimeDifferential	1.3.6.1.4.1.1206.4.2.6.3.4	integer	-43200..43200		read-write	mandatory	
+maxEventLogConfigs	1.3.6.1.4.1.1206.4.2.6.4.1	integer	0..65535		read-only	mandatory	
+eventConfigID	1.3.6.1.4.1.1206.4.2.6.4.2.1.1	integer	1..65535		read-only	mandatory	eventConfigID
+eventConfigClass	1.3.6.1.4.1.1206.4.2.6.4.2.1.2	integer	1..255		read-write	mandatory	eventConfigID
+eventConfigMode	1.3.6.1.4.1.1206.4.2.6.4.2.1.3	integer		other=1 onChange=2 greaterThanValue=3 smallerThanValue=4 hysteresisBound=5 periodic=6	read-write	mandatory	eventConfigID
+eventConfigCompareValue	1.3.6.1.4.1.1206.4.2.6.4.2.1.4	integer			read-write	mandatory	eventConfigID
+eventConfigCompareValue2	1.3.6.1.4.1.1206.4.2.6.4.2.1.5	integer			read-write	mandatory	eventConfigID
+eventConfigCompareOID	1.3.6.1.4.1.1206.4.2.6.4.2.1.6	oid			read-write	mandatory	eventConfigID
+eventConfigLogOID	1.3.6.1.4.1.1206.4.2.6.4.2.1.7	oid			read-write	optional	eventConfigID
+eventConfigAction	1.3.6.1.4.1.1206.4.2.6.4.2.1.8	integer		other=1 disabled=2 log=3	read-write	optional	eventConfigID
+maxEventLogSize	1.3.6.1.4.1.1206.4.2.6.4.3	integer	0..65535		read-only	mandatory	
+eventLogClass	1.3.6.1.4.1.1206.4.2.6.4.4.1.1	integer	0..255		read-only	mandatory	eventLogClass eventLogNumber
+eventLogNumber	1.3.6.1.4.1.1206.4.2.6.4.4.1.2	integer	1..255		read-only	mandatory	eventLogClass eventLogNumber
+eventLogID	1.3.6.1.4.1.1206.4.2.6.4.4.1.3	integer	0..65535		read-only	mandatory	eventLogClass eventLogNumber
+eventLogTime	1.3.6.1.4.1.1206.4.2.6.4.4.1.4	counter			read-only	mandatory	eventLogClass eventLogNumber
+eventLogValue	1.3.6.1.4.1.1206.4.2.6.4.4.1.5	opaque			read-only	mandatory	eventLogClass eventLogNumber
+maxEventClasses	1.3.6.1.4.1.1206.4.2.6.4.5	integer	0..255		read-write	mandatory	
+eventClassNumber	1.3.6.1.4.1.1206.4.2.6.4.6.1.1	integer	1..255		read-only	mandatory	eventClassNumber
+eventClassLimit	1.3.6.1.4.1.1206.4.2.6.4.6.1.2	integer	0..255		read-write	mandatory	eventClassNumber
+eventClassClearTime	1.3.6.1.4.1.1206.4.2.6.4.6.1.3	counter			read-write	mandatory	eventClassNumber
+eventClassDescription	1.3.6.1.4.1.1206.4.2.6.4.6.1.4	octets			read-write	optional	eventClassNumber
+eventClassNumRowsInLog	1.3.6.1.4.1.1206.4.2.6.4.6.1.5	integer	0..255		read-only	mandatory	eventClassNumber
+communityNameAdmin	1.3.6.1.4.1.1206.4.2.6.5.1	octets	8..16		read-write	mandatory	
+communityNamesMax	1.3.6.1.4.1.1206.4.2.6.5.2	integer	1..255		read-only	mandatory	
+communityNameIndex	1.3.6.1.4.1.1206.4.2.6.5.3.1.1	integer	1..255		read-only	mandatory	communityNameIndex
+communityNameUser	1.3.6.1.4.1.1206.4.2.6.5.3.1.2	octets	6..16		read-write	mandatory	communityNameIndex
+communityNameAccessMask	1.3.6.1.4.1.1206.4.2.6.5.3.1.3	gauge			read-write	mandatory	communityNameIndex

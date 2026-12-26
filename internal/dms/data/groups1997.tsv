@@ -1,0 +1,66 @@
+# NTCIP 1203:1997 has conformance groups instead of numbered requirements.
+# Each row is one group, or one part of a group that is tested by itself.
+# Used by permission of AASHTO / ITE / NEMA.
+# section|what is checked|rule|level|objects|note|tests (requirement numbers of v03 whose tests apply)
+1201|Configuration: modules in the device|M|read|globalMaxModules moduleDeviceNode moduleMake moduleModel moduleVersion moduleType||H.2.1
+1201|Time: clock|O|read|globalTime||H.2.2.4
+1201|Time: set the clock|O|store|globalTime||H.2.2.1
+1201|Event log|O|read|maxEventLogConfigs maxEventLogSize maxEventClasses eventClassLimit eventClassNumRowsInLog||3.4.2.5
+1201|Security: community names|O|read|||3.4.4.1
+4.1|Sign configuration and capability|M|read|dmsSignType dmsBeaconType|Compare the values with the real sign.|3.5.1.1.1,3.5.1.2.1.3
+4.2|GUI appearance: size, border, legend, technology|O|read|dmsSignAccess dmsSignHeight dmsSignWidth dmsHorizontalBorder dmsVerticalBorder dmsLegend dmsSignTechnology|Compare the values with the real sign.|3.5.1.2.1.1
+4.3|Font definition: read fonts|O|read|numFonts fontNumber fontName fontHeight fontCharSpacing fontLineSpacing fontVersionID maxFontCharacters characterWidth characterBitmap||3.5.1.3.4,3.5.1.3.7,3.5.1.3.1
+4.3|Font definition: store and delete a font|O|person||Version 1 has no status that keeps a half-written font from being shown, so the exerciser leaves this to a person.|3.5.1.3.5,3.5.1.3.6
+4.4|VMS configuration: pixels and spacing|O|read|vmsCharacterHeightPixels vmsCharacterWidthPixels vmsSignHeightPixels vmsSignWidthPixels vmsHorizontalPitch vmsVerticalPitch||3.5.1.2.2.1
+4.5|MULTI configuration: default settings|O|read|defaultBackgroundColor defaultForegroundColor defaultFlashOn defaultFlashOff defaultFont defaultJustificationLine defaultJustificationPage defaultPageOnTime defaultPageOffTime defaultCharacterSet||3.5.2.3.2.1
+4.5|MULTI configuration: change the default settings|O|store|||3.5.2.3.2.2,3.5.2.3.2.3,3.5.2.3.2.4,3.5.2.3.2.5,3.5.2.3.2.6,3.5.2.3.2.7
+4.6|Message table: number of messages and memory|M|read|dmsNumPermanentMsg dmsNumChangeableMsg dmsMaxChangeableMsg dmsFreeChangeableMemory dmsNumVolatileMsg dmsMaxVolatileMsg dmsFreeVolatileMemory||3.5.2.3.3.1,3.5.2.3.3.2
+4.6|Message table: read messages|M|read|dmsMessageMultiString dmsMessageOwner dmsMessageRunTimePriority dmsMessageStatus ?dmsMessageBeacon ?dmsMessagePixelService||3.5.2.3.3.5
+4.6|Message table: message CRC|M|read|dmsMessageCRC||3.5.2.3.3.4
+4.6|Message table: store a message|M|store|dmsValidateMessageError||3.5.2.3.3.3,3.6.6.1,3.6.6.3,3.6.6.4,3.6.6.5,3.6.6.7,3.6.6.2.16.1
+4.6|Message table: refuse a wrong message|M|store|||3.6.6.2.16.2
+3|MULTI: new page|O|store|||3.6.6.2.1
+3|MULTI: page justification|O|store|||3.6.6.2.2.1,3.6.12.1,3.6.12.2,3.6.12.3
+3|MULTI: new line|O|store|||3.6.6.2.3
+3|MULTI: line justification|O|store|||3.6.6.2.4.1,3.6.6.2.4.3,3.6.13.1,3.6.13.2,3.6.13.3
+3|MULTI: full line justification|O|store|||3.6.13.4
+3|MULTI: color|O|store|||3.6.6.2.5.1
+3|MULTI: font|O|store|||3.6.6.2.6.1
+3|MULTI: moving text|O|store|||3.6.6.2.7
+3|MULTI: character spacing|O|store|||3.6.6.2.8
+3|MULTI: page times|O|store|||3.6.6.2.9
+3|MULTI: flashing|O|store|||3.6.6.2.10.1,3.6.6.2.11
+3|MULTI: hexadecimal character|O|store|||3.6.6.2.12
+3|MULTI: time field|O|store|||3.6.6.2.13.1
+3|MULTI: temperature field|O|store|||3.6.6.2.13.4
+3|MULTI: speed field|O|store|||3.6.6.2.13.5
+3|MULTI: day and date fields|O|store|||3.6.6.2.13.6,3.6.6.2.13.7,3.6.6.2.13.8,3.6.6.2.13.9
+4.7|Sign control: control mode|M|store|dmsControlMode||3.5.2.1,3.5.3.1.5,3.6.4.1
+4.7|Sign control: current message|M|read|dmsMsgTableSource dmsMsgRequesterID dmsMsgSourceMode ?dmsMessageTimeRemaining||3.5.3.2.1
+4.7|Sign control: activate a message|M|display|dmsActivateMsgError||3.5.2.3.1,3.6.5.1.1
+4.7|Sign control: refuse a wrong activation|M|display|||3.5.3.1.4.5,3.6.5.1.2,3.6.5.1.3
+4.7|Sign control: activation priority|M|display|||3.6.5.4
+4.7|Sign control: duration and requester|M|display|||3.6.5.2,3.6.5.3
+4.7|Sign control: reset the controller|O|person|dmsSWReset|A reset interrupts the sign, so the exerciser never does it.|3.5.2.2
+4.7|Sign control: delete all messages|O|person|dmsMemoryMgmt|Deleting every message cannot be undone, so the exerciser never does it.|3.5.1.2.4
+4.8|Default message: read|O|read|?dmsShortPowerRecoveryMessage ?dmsLongPowerRecoveryMessage ?dmsShortPowerLossTime ?dmsResetMessage ?dmsCommunicationsLossMessage ?dmsTimeCommLoss ?dmsPowerLossMessage ?dmsEndDurationMessage||3.5.3.3.2
+4.8|Default message: change|O|store||Whether each message appears after its event needs a person at the sign.|3.5.2.3.5.1.1,3.5.2.3.5.1.2,3.5.2.3.5.1.3,3.5.2.3.5.1.4,3.5.2.3.5.1.5,3.5.2.3.5.1.6
+4.9|Pixel service|O|store|?vmsPixelServiceDuration ?vmsPixelServiceFrequency ?vmsPixelServiceTime|Whether the pixels are exercised needs a person at the sign.|3.5.2.6
+4.10|MULTI error|O|read|dmsMultiSyntaxError dmsMultiSyntaxErrorPosition ?dmsMultiOtherErrorDescription||
+4.11|Illumination: read brightness|O|read|dmsIllumControl dmsIllumMaxPhotocellLevel dmsIllumPhotocellLevelStatus dmsIllumNumBrightLevels dmsIllumBrightLevelStatus dmsIllumManLevel dmsIllumBrightnessValues dmsIllumBrightnessValuesError ?dmsIllumLightOutputStatus||3.5.2.5.1,3.5.2.5.2,3.5.1.5.3
+4.11|Illumination: set brightness by hand|O|display|dmsIllumControl||3.5.2.5.4,3.5.2.5.6
+4.12|Scheduling: read schedule|O|read|maxTimeBaseScheduleEntries timeBaseScheduleMonth timeBaseScheduleDay timeBaseScheduleDate timeBaseScheduleDayPlan maxDayPlans maxDayPlanEvents dayPlanHour dayPlanMinute dayPlanActionNumberOID dayPlanStatus numActionTableEntries dmsActionMsgCode||3.5.2.3.4.1
+4.12|Scheduling: store a schedule|O|store|||3.5.2.3.4.2
+4.13|Auxiliary inputs and outputs|O|read|maxAuxIODigital maxAuxIOAnalog auxIODescription auxIOResolution auxIOValue auxIOPortDirection||
+4.14|Sign status: values of fields|O|read|statMultiFieldRows||3.5.3.2.2
+4.14|Sign status: speed, watchdog, doors|O|read|?dmsCurrentSpeed ?dmsCurrentSpeedLimit ?watchdogFailureCount ?dmsStatDoorOpen||
+4.15|Status error|O|read|shortErrorStatus controllerErrorStatus|Whether each fault is noticed needs a person who can cause it.|3.5.3.1.2
+4.16|Pixel error status|O|read|pixelFailureTableNumRows pixelTestActivation||3.5.3.1.3.3
+4.16|Pixel test|O|display|pixelTestActivation||3.5.3.1.1.2
+4.17|Lamp error status|O|read|lampFailureStuckOn lampFailureStuckOff lampTestActivation||3.5.3.1.3.2
+4.17|Lamp test|O|display|lampTestActivation||3.5.3.1.1.1
+4.18|Fan error status|O|read|?fanFailures ?fanTestActivation||
+4.19|Power status|O|read|?signVolts ?lowFuelThreshold ?fuelLevel ?engineRPM ?lineVolts powerSource||3.5.3.1.6.1
+4.20|Temperature status|O|read|?tempMinCtrlCabinet ?tempMaxCtrlCabinet ?tempMinAmbient ?tempMaxAmbient ?tempMinSignHousing ?tempMaxSignHousing||
+RFC 1157|Exchange rules: any order and grouping|M|read|||3.4.1.1
+RFC 1157|Exchange rules: walk through every object|M|read|||3.4.1.3

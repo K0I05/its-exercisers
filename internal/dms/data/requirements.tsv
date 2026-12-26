@@ -1,0 +1,223 @@
+# The requirements of NTCIP 1203 v02 and v03 that the exerciser reports on.
+# Based on NTCIP 1203 PRL or RTM. Used by permission. Original text © AASHTO / ITE / NEMA.
+# Numbers are those of v03; v02 writes G.2 where v03 has H.2.
+# number|requirement|rule|level|objects|note
+# rule: M, O, or condition:M / condition:O. A condition is a sign property (vms) or a user need (@schedule).
+# level: what it takes to test it. read, store (writes, the face does not change), display (the face changes), person.
+# objects: a table column is read in every row the sign has. ?name may be missing.
+3.4.1.1|Retrieve data|M|read|dmsSignType|
+3.4.1.2|Deliver data|M|store||
+3.4.1.3|Explore data|M|read||
+3.4.2.1|Determine current configuration of logging service|@log:M|read|eventClassNumber eventClassLimit eventClassClearTime eventClassDescription eventConfigID eventConfigClass eventConfigMode eventConfigCompareValue eventConfigCompareValue2 eventConfigCompareOID eventConfigLogOID eventConfigAction eventConfigStatus|
+3.4.2.2|Configure logging service|@log:M|person||Changing the event log set-up could lose events that are in it. Try it by hand on a sign out of service.
+3.4.2.3|Retrieve logged data|@log:M|read|eventClassNumRowsInLog eventClassNumEvents|
+3.4.2.4|Clear log|@log:M|person||Clearing deletes the log for good, so the exerciser never does it.
+3.4.2.5|Determine capabilities of event logging service|@log:M|read|maxEventClasses maxEventLogConfigs maxEventLogSize|
+3.4.2.6|Determine total number of events|@log:M|read|numEvents|
+3.4.4.1|Determine current access settings|M|read||
+3.4.4.2|Configure access|M|person||Changing passwords could lock out the center, so the exerciser never does it.
+3.5.1.1.1|Determine sign type and technology|M|read|dmsSignType dmsSignTechnology|
+3.5.1.2.1.1|Determine the size of the sign face|M|read|dmsSignHeight dmsSignWidth|Compare the values with the real sign.
+3.5.1.2.1.2|Determine the size of the sign border|M|read|dmsHorizontalBorder dmsVerticalBorder|Compare the values with the real sign.
+3.5.1.2.1.3|Determine beacon type|M|read|dmsBeaconType|Compare the value with the real sign.
+3.5.1.2.1.4|Determine sign access and legend|M|read|dmsSignAccess dmsLegend|Compare the values with the real sign.
+3.5.1.2.2.1|Determine sign face size in pixels|matrix:M|read|vmsSignHeightPixels vmsSignWidthPixels|
+3.5.1.2.2.2|Determine character size in pixels|matrix:M|read|vmsCharacterHeightPixels vmsCharacterWidthPixels|
+3.5.1.2.2.3|Determine pixel spacing|matrix:M|read|vmsHorizontalPitch vmsVerticalPitch|Compare the values with the real sign.
+3.5.1.2.3.1|Determine maximum number of pages|vms:M|read|dmsMaxNumberPages|
+3.5.1.2.3.2|Determine maximum message length|vms:M|read|dmsMaxMultiStringLength|
+3.5.1.2.3.3|Determine supported color schemes|vms:M|read|dmsColorScheme monochromeColor|
+3.5.1.2.3.4|Determine message display capabilities|vms:M|read|dmsSupportedMultiTags|
+3.5.1.2.4|Delete all messages of a message type with one command|O|person|dmsMemoryMgmt|Deleting every message cannot be undone, so the exerciser never does it.
+3.5.1.3.1|Determine maximum number of fonts supported|@fonts:M|read|numFonts|
+3.5.1.3.2|Determine maximum character size|@fonts:M|read|fontMaxCharacterSize|
+3.5.1.3.3|Determine maximum number of characters per font|@fonts:M|read|maxFontCharacters|
+3.5.1.3.4|Retrieve a font definition|@fonts:M|read|fontNumber fontName fontHeight fontCharSpacing fontLineSpacing fontVersionID fontStatus characterWidth characterBitmap|
+3.5.1.3.5|Configure a font|@fonts:O|store||
+3.5.1.3.6|Delete a font|@fonts:O|store||
+3.5.1.3.7|Validate a font|@fonts:O|read|fontVersionID|
+3.5.1.4.1|Determine maximum number of graphics|@graphics:M|read|dmsGraphicMaxEntries dmsGraphicNumEntries|
+3.5.1.4.2|Determine maximum graphic size|@graphics:M|read|dmsGraphicMaxSize dmsGraphicBlockSize|
+3.5.1.4.3|Determine available graphics memory|@graphics:M|read|availableGraphicMemory|
+3.5.1.4.4|Retrieve a graphic definition|@graphics:M|read|dmsGraphicNumber dmsGraphicName dmsGraphicHeight dmsGraphicWidth dmsGraphicType dmsGraphicID dmsGraphicTransparentEnabled dmsGraphicTransparentColor dmsGraphicStatus|
+3.5.1.4.5|Store a graphic definition|@graphics:O|store||
+3.5.1.4.6|Delete a graphic|@graphics:O|store||
+3.5.1.4.7|Validate a graphic|@graphics:O|read|dmsGraphicID|
+3.5.1.5.1|Determine maximum number of light sensor levels|@autobright:M|read|dmsIllumMaxPhotocellLevel|
+3.5.1.5.2|Configure light output algorithm|@autobright:O|display|dmsIllumBrightnessValues dmsIllumBrightnessValuesError|
+3.5.1.5.3|Determine current light output algorithm|@autobright:O|read|dmsIllumBrightnessValues dmsIllumBrightnessValuesError|
+3.5.1.6|Configure current speed limit|@speedlimit:M|store|dmsCurrentSpeedLimit|
+3.5.1.7|Configure low fuel threshold value|@fuel:M|store|lowFuelThreshold|
+3.5.2.1|Manage control source|M|store|dmsControlMode|
+3.5.2.2|Reset the sign controller|O|person|dmsSWReset|A reset interrupts the sign, so the exerciser never does it.
+3.5.2.3.1|Activate a message|M|display|dmsActivateMsgError dmsActivateErrorMsgCode dmsMultiSyntaxError dmsMultiSyntaxErrorPosition dmsMultiOtherErrorDescription|
+3.5.2.3.2.1|Determine default message display parameters|vms:M|read|defaultBackgroundRGB defaultForegroundRGB defaultFlashOn defaultFlashOff defaultFont defaultJustificationLine defaultJustificationPage defaultPageOnTime defaultPageOffTime defaultCharacterSet defaultFlashOnActivate defaultFlashOffActivate defaultFontActivate defaultJustificationLineActivate defaultJustificationPageActivate defaultPageOnTimeActivate defaultPageOffTimeActivate defaultBackgroundRGBActivate defaultForegroundRGBActivate|
+3.5.2.3.2.2|Configure default background and foreground color|vms:O|store||
+3.5.2.3.2.3|Configure default flash-on and flash-off times|vms:O|store||
+3.5.2.3.2.4|Configure default font|vms:O|store||
+3.5.2.3.2.5|Configure default line justification|vms:O|store||
+3.5.2.3.2.6|Configure default page justification|vms:O|store||
+3.5.2.3.2.7|Configure default page on-time and page off-time|vms:O|store||
+3.5.2.3.2.8|Configure default character set|vms:O|store||
+3.5.2.3.3.1|Determine available message types|vms:M|read|dmsNumPermanentMsg dmsMaxChangeableMsg dmsMaxVolatileMsg|
+3.5.2.3.3.2|Determine available message space|vms:M|read|dmsNumChangeableMsg dmsFreeChangeableMemory dmsNumVolatileMsg dmsFreeVolatileMemory|
+3.5.2.3.3.3|Define a message|vms:M|store|dmsValidateMessageError|
+3.5.2.3.3.4|Verify message contents|vms:M|read|dmsMessageCRC|
+3.5.2.3.3.5|Retrieve message|M|read|dmsMessageMultiString dmsMessageOwner dmsMessageRunTimePriority dmsMessageStatus ?dmsMessageBeacon ?dmsMessagePixelService|
+3.5.2.3.4.1|Retrieve a schedule|@schedule:M|read|timeBaseScheduleMonth timeBaseScheduleDay timeBaseScheduleDate timeBaseScheduleDayPlan dayPlanHour dayPlanMinute dayPlanActionNumberOID numActionTableEntries dmsActionMsgCode|
+3.5.2.3.4.2|Define a schedule|@schedule:M|store||
+3.5.2.3.5.1.1|Configure message for short power loss recovery event|O|store|dmsShortPowerRecoveryMessage dmsShortPowerLossTime|Whether the message appears after the event needs a person at the sign.
+3.5.2.3.5.1.2|Configure message for long power loss recovery event|O|store|dmsLongPowerRecoveryMessage dmsShortPowerLossTime|Whether the message appears after the event needs a person at the sign.
+3.5.2.3.5.1.3|Configure message for power loss event|O|store|dmsPowerLossMessage|Whether the message appears during the event needs a person at the sign.
+3.5.2.3.5.1.4|Configure message for controller reset event|O|store|dmsResetMessage|Whether the message appears after the event needs a person at the sign.
+3.5.2.3.5.1.5|Configure message for communications loss event|O|store|dmsCommunicationsLossMessage dmsTimeCommLoss|Whether the message appears after the event needs a person at the sign.
+3.5.2.3.5.1.6|Configure message for end message display duration event|O|store|dmsEndDurationMessage|Whether the message appears after the event needs a person at the sign.
+3.5.2.3.6|Activate a message with status|drum:M|display|dmsActivateMessageState|
+3.5.2.4.1.1|Determine base configuration of external device ports|@auxio:M|read|PORT:Type PORT:Number PORT:Description PORT:Resolution PORT:Direction|
+3.5.2.4.1.2|Further define ports|@auxio:O|person||Writing port descriptions is left out, because another system may depend on them.
+3.5.2.4.1.3|Number of external devices supported|@auxio:M|read|PORT:Digital PORT:Analog|
+3.5.2.4.2.1|Retrieve data from external devices|@auxio:O|read|PORT:Value|
+3.5.2.4.3.1|Pass data to external devices|@auxio:O|person||Switching a port could start whatever is wired to it, so the exerciser never does it.
+3.5.2.4.3.2|Determine status of external devices|@auxio:O|read|PORT:LastCommandedState|
+3.5.2.5.1|Determine number of brightness levels|light:M|read|dmsIllumNumBrightLevels dmsIllumBrightLevelStatus|
+3.5.2.5.2|Determine current photocell readings|@autobright:M|read|dmsIllumPhotocellLevelStatus|
+3.5.2.5.3|Manually direct-control brightness|light:O|display|dmsIllumManLevel dmsIllumControl|
+3.5.2.5.4|Manually index-control brightness|light:O|display|dmsIllumManLevel dmsIllumControl|
+3.5.2.5.6|Switch brightness control modes|light:O|display|dmsIllumControl|
+3.5.2.6|Manage the exercise of pixels|flipshutter:O|store|vmsPixelServiceDuration vmsPixelServiceFrequency vmsPixelServiceTime|Whether the pixels are exercised needs a person at the sign.
+3.5.3.1.1.1|Execute lamp testing|lamptest:M|display|lampTestActivation|
+3.5.3.1.1.2|Activate pixel testing|pixeltest:M|display|pixelTestActivation|
+3.5.3.1.1.3|Execute climate-control equipment testing|@climate:M|person|dmsClimateCtrlTestActivation dmsClimateCtrlAbortReason|Starting fans and heaters needs a person who can see and hear them.
+3.5.3.1.2|Provide general DMS error status information|M|read|shortErrorStatus|Whether each fault is noticed needs a person who can cause it.
+3.5.3.1.3.1|Monitor power errors|M|read|dmsPowerFailureStatusMap dmsPowerNumRows|Whether a fault is noticed needs a person who can cause it.
+3.5.3.1.3.2|Monitor lamp errors|lamptest:M|read|lampFailureStuckOn lampFailureStuckOff dmsLampNumRows|Whether a fault is noticed needs a person who can cause it.
+3.5.3.1.3.3|Monitor pixel errors|pixeltest:M|read|pixelFailureTableNumRows dmsPixelFailureTestRows dmsPixelFailureMessageRows dmsPixelStatus|Whether a fault is noticed needs a person who can cause it.
+3.5.3.1.3.4|Monitor light sensor errors|@autobright:M|read|dmsLightSensorStatusMap dmsLightSensorNumRows|Whether a fault is noticed needs a person who can cause it.
+3.5.3.1.3.5|Monitor controller software operations|M|read|watchdogFailureCount controllerErrorStatus|
+3.5.3.1.3.6|Monitor climate-control system errors|@climate:M|read|dmsClimateCtrlStatusMap dmsClimateCtrlNumRows|Whether a fault is noticed needs a person who can cause it.
+3.5.3.1.3.7|Monitor temperature warnings|M|read|tempSensorWarningMap tempSensorCriticalTempMap|Whether a warning is raised needs a person who can cause it.
+3.5.3.1.3.8|Monitor humidity warnings|@humidity:M|read|dmsHumiditySensorStatusMap dmsHumiditySensorNumRows|Whether a warning is raised needs a person who can cause it.
+3.5.3.1.3.9|Monitor drum sign rotor errors|drum:O|read|dmsDrumStatusMap dmsDrumNumRows|Whether a fault is noticed needs a person who can cause it.
+3.5.3.1.3.10|Monitor door status|@door:M|read|dmsStatDoorOpen|Open and close the door to see whether the value follows.
+3.5.3.1.4.1|Monitor power error details|@details:M|read|dmsPowerDescription dmsPowerMfrStatus dmsPowerStatus dmsPowerVoltage dmsPowerType|
+3.5.3.1.4.2|Monitor lamp error details|lampdetails:M|read|dmsLampDescription dmsLampMfrStatus dmsLampStatus dmsLampPixelTop dmsLampPixelLeft dmsLampPixelBottom dmsLampPixelRight|
+3.5.3.1.4.3|Monitor pixel error details|pixeldetails:M|read|pixelFailureXLocation pixelFailureYLocation pixelFailureStatus|
+3.5.3.1.4.4|Monitor light sensor error details|@lightdetails:M|read|dmsLightSensorDescription dmsLightSensorCurrentReading dmsLightSensorStatus|
+3.5.3.1.4.5|Monitor message activation error details|M|display|dmsActivateMsgError dmsActivateErrorMsgCode dmsMultiSyntaxError dmsMultiSyntaxErrorPosition dmsMultiOtherErrorDescription|
+3.5.3.1.4.6|Monitor climate-control system error details|@climate:M|read|dmsClimateCtrlDescription dmsClimateCtrlMfrStatus dmsClimateCtrlErrorStatus dmsClimateCtrlOnStatus dmsClimateCtrlType|
+3.5.3.1.4.7|Monitor sign housing temperatures|@environment:M|read|tempMinSignHousing tempMaxSignHousing dmsTempSensorStatusMap dmsTempSensorNumRows dmsTempSensorDescription dmsTempSensorCurrentReading dmsTempSensorStatus|
+3.5.3.1.4.8|Monitor sign housing humidity|@humidity:O|read|dmsHumiditySensorDescription dmsHumiditySensorCurrentReading dmsHumiditySensorStatus|
+3.5.3.1.4.9|Monitor control cabinet temperatures|@environment:O|read|tempMinCtrlCabinet tempMaxCtrlCabinet|
+3.5.3.1.4.10|Monitor control cabinet humidity|@humidity:O|read|dmsHumiditySensorDescription dmsHumiditySensorCurrentReading dmsHumiditySensorStatus|The standard has no separate object for the cabinet; the sensor description tells which one it is.
+3.5.3.1.4.11|Monitor drum sign rotor error details|drum:O|read|dmsDrumDescription dmsDrumMfrStatus dmsDrumStatus|
+3.5.3.1.5|Monitor the sign's control source|M|read|dmsControlMode|
+3.5.3.1.6.1|Monitor power source|O|read|powerSource|
+3.5.3.1.6.2|Monitor power voltage|O|read|signVolts lineVolts|
+3.5.3.1.6.3|Monitor current fuel level|O|read|fuelLevel|
+3.5.3.1.6.4|Monitor current engine RPM|O|read|engineRPM|
+3.5.3.1.7|Monitor ambient environment|@ambient:M|read|tempMinAmbient tempMaxAmbient|
+3.5.3.1.8|Determine critical temperature threshold|@environment:M|read|dmsTempSensorHighestCriticalTempThreshold dmsTempSensorLowestCriticalTempThreshold|
+3.5.3.1.9|Monitor speed detector reading|O|read|dmsCurrentSpeed|
+3.5.3.2.1|Monitor information about the currently displayed message|M|read|dmsIllumBrightLevelStatus dmsIllumLightOutputStatus dmsMessageTimeRemaining dmsMsgTableSource dmsMsgRequesterID dmsMsgSourceMode|
+3.5.3.2.2|Monitor dynamic field values|@fields:M|read|statMultiFieldRows|
+3.5.3.3.2|Monitor short power recovery message|O|read|dmsShortPowerRecoveryMessage dmsShortPowerLossTime|
+3.5.3.3.3|Monitor long power recovery message|O|read|dmsLongPowerRecoveryMessage dmsShortPowerLossTime|
+3.5.3.3.4|Monitor power loss message|O|read|dmsPowerLossMessage|
+3.5.3.3.5|Monitor reset message|O|read|dmsResetMessage|
+3.5.3.3.6|Monitor communications loss message|O|read|dmsCommunicationsLossMessage dmsTimeCommLoss|
+3.5.3.3.7|Monitor end duration message|O|read|dmsEndDurationMessage|
+3.6.1.1|Support for a number of fonts|@fonts:M|read|numFonts|
+3.6.2.1|Support a number of brightness levels|@autobright:M,light:O|read|dmsIllumNumBrightLevels|
+3.6.3.1|Automatically control brightness|@autobright:M|person||Whether brightness follows the light needs a person who can cover the sensor.
+3.6.3.2|Inhibit flickering of message brightness|@autobright:O|person||Needs a person who can vary the light on the sensor.
+3.6.3.3|Support a number of light sensor levels|@autobright:M|read|dmsIllumMaxPhotocellLevel|
+3.6.4.1|Support central control mode|M|store|dmsControlMode|
+3.6.4.2|Support local control mode|M|person|dmsControlMode|Local control is switched on at the sign itself.
+3.6.4.3|Support central override control mode|O|person|dmsControlMode|Taking control from someone at the sign is left to a person.
+3.6.4.4|Processing requests from multiple sources|M|person||Needs someone at the sign's own panel while the center sends commands.
+3.6.5.1.1|Activate any message|M|display||
+3.6.5.1.2|Preserve message integrity|vms:M|display||
+3.6.5.1.3|Ensure proper message content|M|display||
+3.6.5.2|Indicate message display duration|M|display||
+3.6.5.3|Indicate message display requester ID|M|display||
+3.6.5.4|Message activation priority|M|display||
+3.6.6.1|Identify message to define|vms:M|store||
+3.6.6.2.1|Support multi-page messages|vms:O|store||
+3.6.6.2.2.1|One page justification within a message|vms:O|store||
+3.6.6.2.2.2|Multiple page justifications within a message|vms:O|store||
+3.6.6.2.3|Support multiple line messages|vms:O|store||
+3.6.6.2.4.1|A single line justification within a message|vms:O|store||
+3.6.6.2.4.2|Line justification on a page-by-page basis|vms:O|store||
+3.6.6.2.4.3|Line justification on a line-by-line basis|vms:O|store||
+3.6.6.2.5.1|A single color combination per message|vms:O|store||
+3.6.6.2.5.2|A color combination for each page|vms:O|store||
+3.6.6.2.5.3|A color combination for each character within a message|vms:O|store||
+3.6.6.2.5.4|Color for each pixel within a message|vms:O|store||
+3.6.6.2.6.1|One font within a message|vms:O|store||
+3.6.6.2.6.2|One font per page within a message|vms:O|store||
+3.6.6.2.6.3|Character by character selection of fonts|vms:O|store||
+3.6.6.2.7|Support moving text|vms:O|store||
+3.6.6.2.8|Support character spacing|vms:O|store||
+3.6.6.2.9|Support customizable page display times in a message|vms:O|store||
+3.6.6.2.10.1|Character-by-character flashing|vms:O|store||
+3.6.6.2.10.2|Line-by-line flashing|vms:O|store||
+3.6.6.2.10.3|Page-by-page flashing|vms:O|store||
+3.6.6.2.11|Customizable flashing times within a message|vms:O|store||
+3.6.6.2.12|Support hexadecimal character|vms:O|store||
+3.6.6.2.13.1|Current time field without AM/PM|vms:O|store||
+3.6.6.2.13.2|Current time field with uppercase AM/PM|vms:O|store||
+3.6.6.2.13.3|Current time field with lowercase am/pm|vms:O|store||
+3.6.6.2.13.4|Current temperature field|vms:O|store||
+3.6.6.2.13.5|Detected vehicle speed field|vms:O|store||
+3.6.6.2.13.6|Current day of week field|vms:O|store||
+3.6.6.2.13.7|Current day of month field|vms:O|store||
+3.6.6.2.13.8|Current month of year field|vms:O|store||
+3.6.6.2.13.9|Current year field|vms:O|store||
+3.6.6.2.13.10|User-definable field|vms:O|store||
+3.6.6.2.13.11|Data field refresh rate|@fields:M|person||Needs a person who watches the face.
+3.6.6.2.14|Support of graphics|vms:O|store||
+3.6.6.2.15|Specify location of message display|vms:O|store||
+3.6.6.2.16.1|Support of textual content|vms:M|store||
+3.6.6.2.16.2|Support of message lengths compatible with sign face|vms:M|store||
+3.6.6.2.17|Manufacturer specific message definitions|v3:O|store||
+3.6.6.3|Identify message owner|vms:M|store||
+3.6.6.4|Priority to maintain a message|vms:M|store||
+3.6.6.5|Beacon activation flag|beacons:M|store|dmsMessageBeacon|
+3.6.6.6|Pixel service flag|flipshutter:M|store|dmsMessagePixelService|
+3.6.6.7|Message status|vms:M|store||
+3.6.7.1|Support permanent messages|notvms:M,O|read|dmsNumPermanentMsg|
+3.6.7.2|Support changeable messages|O|read|dmsMaxChangeableMsg|
+3.6.7.3|Support volatile messages|O|read|dmsMaxVolatileMsg|
+3.6.8.1|Support 256 shades scheme|vms:O|read|dmsColorScheme|
+3.6.8.2|Support classic NTCIP scheme|vms:O|read|dmsColorScheme|
+3.6.8.3|Support 24-bit color scheme|vms:O|read|dmsColorScheme|
+3.6.8.4|Support single color|v3vms:M,vms:O|read|dmsColorScheme|
+3.6.10.1|Support a number of actions|@schedule:M|read|numActionTableEntries|
+3.6.10.2|Support the activate message action for the scheduler|@schedule:M|person||Setting a schedule off is left to a person, because it takes over the sign.
+3.6.10.3|Perform actions at scheduled times|@schedule:M|person||Setting a schedule off is left to a person, because it takes over the sign.
+3.6.11.1|Support for a number of graphics|@graphics:M|read|dmsGraphicMaxEntries|
+3.6.11.2|Support for graphic memory|@graphics:M|read|availableGraphicMemory|
+3.6.12.1|Top page justification|vms:O|store||
+3.6.12.2|Middle page justification|vms:O|store||
+3.6.12.3|Bottom page justification|vms:O|store||
+3.6.13.1|Left line justification|vms:O|store||
+3.6.13.2|Center line justification|vms:O|store||
+3.6.13.3|Right line justification|vms:O|store||
+3.6.13.4|Full line justification|vms:O|store||
+H.2.1|Determine device component information|M|read|globalMaxModules moduleDeviceNode moduleMake moduleModel moduleVersion moduleType|
+H.2.2.1|Set time|M|store|globalTime|
+H.2.2.2|Set time zone|O|store|controllerStandardTimeZone|
+H.2.2.3|Set daylight savings mode|O|person|DST|Whether the clock changes on the right day needs a test that sets the date, which the exerciser does not do.
+H.2.2.4|Verify current time|M|read|globalTime controllerLocalTime|
+H.2.3.1|Determine maximum number of schedules|@schedule:M|read|maxTimeBaseScheduleEntries maxDayPlans maxDayPlanEvents|
+H.2.3.2|Monitor current schedule|@schedule:M|read|dayPlanStatus timeBaseScheduleTableStatus|
+H.2.4|Determine supported standards|M|read|controllerBaseStandards|
+H.2.5.1|Support a number of day selection patterns|@schedule:M|read|maxTimeBaseScheduleEntries|
+H.2.5.2|Support a number of day plan events|@schedule:M|read|maxDayPlanEvents|
+H.2.5.3|Support a number of day plans|@schedule:M|read|maxDayPlans|
+H.2.6.1|Record and timestamp events|@log:M|person|?eventLogID ?eventLogTime ?eventLogValue|Needs an event to happen while the log is being watched.
+H.2.6.2|Support a number of event classes|@log:M|read|maxEventClasses|
+H.2.6.3|Support a number of event types to monitor|@log:M|read|maxEventLogConfigs|
+H.2.6.4|Support monitoring of event types|@log:M|person||Setting up test events would change the sign's log.
+H.2.6.5|Support event monitoring on any data|@log:M|person||Setting up test events would change the sign's log.
+H.2.7|Support a number of events to store in log|@log:M|read|maxEventLogSize|
