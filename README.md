@@ -2,12 +2,24 @@
 
 Tests traffic devices against their NTCIP standard and writes the outcome to an Excel workbook: pass, fail or not supported for every requirement, with the values that were exchanged.
 
-| Device | Standard | Versions |
-|---|---|---|
-| Dynamic message sign | NTCIP 1203 | 1, 2 and 3 |
-| Road weather station (environmental sensor station) | NTCIP 1204 | 1 |
+| Device | Standard | Versions | |
+|---|---|---|---|
+| Dynamic message sign | NTCIP 1203 | 1, 2 and 3 | [What is tested](docs/message-signs.md) |
+| Road weather station (environmental sensor station) | NTCIP 1204 | 1 | [What is tested](docs/weather-stations.md) |
 
 A report is test evidence. It is not a certification, and passing does not prove that a device meets every part of the standard. The program has been tried on simulated devices only, not on a real one yet.
+
+![The first sheet of a report about a message sign: the test, the results counted by kind, the sign, and one failed requirement](docs/images/report-summary.png)
+
+## Features
+
+- **One program, two ways to use it:** a form in the browser, or the command line for scripts and scheduled tests.
+- **Safe to start with:** it only reads until you say otherwise, and then it puts back what it changed.
+- **A result for every requirement,** with the reason in plain words and a link to the exchange that shows it.
+- **Your specification too:** compare the device with values you expect, and make options mandatory.
+- **Strict:** it checks value ranges, checksums, error codes and refusals, and not only whether an object answers.
+- **All the evidence:** each request and answer with its time, and every object of the standard with whether the device has it.
+- **Made for slow lines:** longer waits, pauses between requests, and a quick test that skips the full walk.
 
 ## Start
 
@@ -22,7 +34,41 @@ go build ./cmd/exerciser
 
 On Windows the program is `exerciser.exe`. The form runs at http://localhost:8300 and can only be opened on the same computer, because it can command devices.
 
-`exerciser -help` lists every option. The exit code is 0 when nothing failed, 1 when something did, and 2 when the test could not run.
+### The form
+
+Choose the device and the version of its standard, give its address, and start. The page says what the test is doing, and shows the result with the report to download.
+
+| Before | After |
+|---|---|
+| ![The form asks for the device, version, address, community name and how far the test goes](docs/images/form.png) | ![The result: 57 passed, 1 failed because the sign is 125 and not 144 pixels wide](docs/images/form-result.png) |
+
+### The command line
+
+```
+$ exerciser -address 127.0.0.1:1161 -version 1 -expect spec.txt -o report.xlsx
+...
+Pass            28
+Fail            1
+Not supported   1
+Not tested      35
+Not applicable  0
+
+Failed: Yours 1 vmsSignWidthPixels is 144
+  The sign gives 125.
+
+Report: report.xlsx
+```
+
+The exit code is 0 when nothing failed, 1 when something did, and 2 when the test could not run. Many results are "Not tested" here because the test only read.
+
+### Try it without a device
+
+[its-simulators](https://github.com/K0I05/its-simulators) has a [message sign](https://github.com/K0I05/its-simulators/tree/main/cmd/smsign) and a [weather station](https://github.com/K0I05/its-simulators/tree/main/cmd/smess) to test. Start one, then:
+
+```sh
+./exerciser -address 127.0.0.1:1161 -version 1 -display              # smsign
+./exerciser -device ess -address 127.0.0.1:11204 -version 1 -write   # smess
+```
 
 ## How far a test goes
 
@@ -34,13 +80,13 @@ A test only reads unless you say otherwise.
 | Store | `-write` | Test messages, a font, a graphic and a schedule are stored in places that are empty, settings are changed for a moment, and everything is put back. What the sign shows stays the same. |
 | Display | `-display` | The sign also goes blank, shows TEST, changes its brightness and runs its pixel test for a few minutes, then gets its own message back. **Do not use this on a sign that drivers can see.** |
 
-At a weather station `-write` changes the description, the clock and the settings of the pavement and sub-surface sensors, one at a time, and puts each back right away. It also sends two requests that the station has to refuse. The clock is set to the time it already had. There is no display level for a station.
+At a weather station `-write` changes some settings for a moment, and there is no display level. The pages about [message signs](docs/message-signs.md) and [weather stations](docs/weather-stations.md) say exactly what is changed, and what the program never does.
 
 Stopping the test, with Ctrl+C or the button in the form, also puts everything back. What cannot be put back is named at the top of the report. If the program itself is killed, or the connection is lost, nothing can be put back: the message TEST ends by itself after 5 minutes at most.
 
-The program never resets a sign, deletes messages that are not its own, clears the event log, changes passwords, takes control from someone at the sign or switches ports for other equipment. At a weather station it never spreads anything on the road and never starts a database transaction. The report marks those requirements as not tested and says why.
+## The report
 
-## Reading the report
+![The Results sheet: one line for each requirement, with its result in color, the reason, the exchange and the standard's own test cases](docs/images/report-results.png)
 
 | Result | Meaning |
 |---|---|
@@ -50,25 +96,13 @@ The program never resets a sign, deletes messages that are not its own, clears t
 | Not tested | It needs a test that was not switched on, a person at the device, or a sensor that gives readings. |
 | Not applicable | It is about another kind of device. |
 
-The sheets are Summary, Results (one line for each requirement), Values (what was read for each), Objects (every object of the standard, and whether the device has it), Exchanges (every request with its answer) and About.
-
-Requirement numbers are those of the standard, with the numbers of its own test cases beside them. Version 1 has no numbered requirements, so its report follows the conformance groups.
-
-### Weather stations
-
-- The report follows the conformance groups of NTCIP 1204:1998. Configuration, location and the clock are mandatory; the others are options.
-- A station that has only part of an optional group counts as not supporting it, with a list of what is missing. The standard lets a station have single objects without the whole group. A table that has rows and lacks one of its mandatory columns is a failure.
-- An amendment of 1998 gave the category, description and location other object identifiers. The program finds out which of the two a station uses, tests it against those, and warns when they are the old ones.
-- The standard has a value for "no reading" in most objects, such as 1001 for a temperature. A group that gives nothing else is marked as not tested.
-- Readings are compared with each other: the average wind with the gust, the dew point with the temperature and humidity, the rain totals with each other, a pavement sensor's error with its temperature, and so on. A contradiction only fails when it is still there two seconds later.
-
-Community names are passwords and are left out of the report. Messages and addresses are in it.
+[Reading the report](docs/report.md) goes through each sheet. Community names are passwords and are left out of the report. Messages and addresses are in it.
 
 ## Your own demands
 
-The standard leaves much to the specification of a project. Two options bring that in.
+The standard leaves much to the specification of a project. Two options bring that in. In the form they are under *More settings*.
 
-`-expect file` compares the device with values you give, one per line:
+`-expect file` compares the device with values you give, one per line, with `=`, `>=` or `<=`:
 
 ```
 # from the specification
@@ -77,14 +111,34 @@ numFonts >= 4
 dmsSignType = vmsFull
 ```
 
-`-require fonts,graphics,3.5.2.2` makes options mandatory, by requirement number or by name. The names are `ambient`, `autobright`, `auxio`, `climate`, `details`, `door`, `environment`, `fields`, `fonts`, `fuel`, `graphics`, `humidity`, `lightdetails`, `log`, `schedule` and `speedlimit`.
+`-require fonts,graphics,3.5.2.2` makes options mandatory, by requirement number or by name. The names are listed for [message signs](docs/message-signs.md#options-you-can-require) and [weather stations](docs/weather-stations.md#options-you-can-require).
 
-For weather stations they are `pressure`, `wind`, `spotwind`, `temperature`, `humidity`, `precipitation`, `preciprate`, `preciptotals`, `snow`, `radiation`, `visibility`, `pavement`, `pavementplus`, `subsurface`, `subsurfaceplus`, `mobile`, `treatment`, `airquality`, `staffed`, `schedule` and `log`. A section number such as `4.2.4` works too.
+## All options
+
+| Option | What it does |
+|---|---|
+| `-address` | Address of the device, with :port when it is not 161 |
+| `-admin-community` | Administrator's community name, only to read the access settings |
+| `-community` | SNMP community name for reading (default "public") |
+| `-device` | Kind of device: dms (message sign) or ess (weather station) (default "dms") |
+| `-display` | Also show test messages on the sign; includes -write |
+| `-expect` | File with expected values, one per line, such as: vmsSignWidthPixels = 128 |
+| `-o` | Name of the report file |
+| `-open` | Open the form in the browser (default true) |
+| `-pause` | Rest between requests, for slow connections |
+| `-quick` | Do not walk through every object |
+| `-require` | Options this device must have: requirement numbers or names, separated by commas |
+| `-slot` | Message number to test with; it has to be empty (default: the last empty one) |
+| `-timeout` | How long to wait for an answer (default 3s) |
+| `-version` | Version of the standard: 1, 2 or 3; weather stations only 1 |
+| `-walk-limit` | Objects to read at most in that walk (default 20000) |
+| `-web` | Address of the form, when there is no -address (default "localhost:8300") |
+| `-write` | Also store test messages and settings, and put everything back; the face of a sign stays as it is |
+| `-write-community` | Community name for writing, when it is another one |
 
 ## What it cannot tell
 
-- It sees what the sign says, not what the sign does. Whether the right pixels light up, or a fault is noticed, needs a person.
-- Whether a weather station measures right needs a reference instrument beside it. The program only finds readings that are not allowed or that contradict each other.
+- It sees what the device says, not what it does. Whether the right pixels light up, or a fault is noticed, needs a person. Whether a weather station measures right needs a reference instrument beside it.
 - Weather stations of version 2 and later are not covered. A station that looks like one gets a warning.
 - It speaks SNMPv1 over UDP, not STMP, serial lines or SNMPv3.
 - Whether a sign offers enough of the choices in the standard, such as ways to color text, is for your specification to say.
