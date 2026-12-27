@@ -19,7 +19,7 @@ func TestWorkbook(t *testing.T) {
 	}
 	admin := m.Object("communityNameAdmin").OID.Append(0)
 	name := m.Object("fontName").OID.Append(1)
-	r := &exercise.Report{Title: "Message sign", Standard: "NTCIP 1203 version 02", Started: time.Now(), Finished: time.Now(), MIB: m,
+	r := &exercise.Report{Title: "Message sign", Noun: "sign", Standard: "NTCIP 1203 version 02", Started: time.Now(), Finished: time.Now(), MIB: m,
 		Options: exercise.Options{Device: "dms", Version: 2, Address: "10.0.0.5:161", Community: "hush", WriteCommunity: "hush", AdminCommunity: "hush"},
 		Results: []exercise.Result{
 			{Number: "3.1", Title: "One", Need: "Mandatory", Verdict: exercise.Pass, Why: "Fine.", Exchange: 1, Readings: []exercise.Reading{{Object: "fontName.1", Value: "=1+1", Exchange: 2}}},

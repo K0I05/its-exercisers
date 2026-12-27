@@ -1,0 +1,156 @@
+# Derived from NTCIP 1204:1998 before its amendment 1, and NTCIP 1201:1996. Used by permission of AASHTO / ITE / NEMA.
+# Written by tools/mibgen from the published MIB files; do not edit.
+# name	oid	type	range or size	enumeration	access	status	index
+dynamicObjectPersistence	1.3.6.1.4.1.1206.4.1.2.2.1	integer	0..65535		read-write	mandatory	
+maxGroupAddresses	1.3.6.1.4.1.1206.4.1.2.3.1	integer	0..255		read-only	mandatory	
+hdlcGroupAddressIndex	1.3.6.1.4.1.1206.4.1.2.3.2.1.1	integer	0..255		read-only	mandatory	hdlcGroupAddressIndex
+hdlcGroupAddress	1.3.6.1.4.1.1206.4.1.2.3.2.1.2	integer			read-write	mandatory	hdlcGroupAddressIndex
+essTypeofStation	1.3.6.1.4.1.1206.4.2.5.1.2.1	integer	0..3		read-only	mandatory	
+essAtmosphericPressure	1.3.6.1.4.1.1206.4.2.5.1.7.4	integer	0..65535		read-only	mandatory	
+essAvgWindDirection	1.3.6.1.4.1.1206.4.2.5.1.11.1	integer	0..361		read-only	mandatory	
+essAvgWindSpeed	1.3.6.1.4.1.1206.4.2.5.1.11.2	integer	0..65535		read-only	mandatory	
+essMaxWindGustSpeed	1.3.6.1.4.1.1206.4.2.5.1.11.41	integer	0..65535		read-only	mandatory	
+essMaxWindGustDir	1.3.6.1.4.1.1206.4.2.5.1.11.43	integer	0..361		read-only	mandatory	
+essRelativeHumidity	1.3.6.1.4.1.1206.4.2.5.1.13.3	integer	0..101		read-only	mandatory	
+essPrecipRate	1.3.6.1.4.1.1206.4.2.5.1.13.14	integer	0..65535		read-only	mandatory	
+essSnowfallAccumRate	1.3.6.1.4.1.1206.4.2.5.1.13.15	integer	0..65535		read-only	mandatory	
+essPrecipitationOneHour	1.3.6.1.4.1.1206.4.2.5.1.13.19	integer	0..65535		read-only	mandatory	
+essPrecipitationThreeHours	1.3.6.1.4.1.1206.4.2.5.1.13.20	integer	0..65535		read-only	mandatory	
+essPrecipitationSixHours	1.3.6.1.4.1.1206.4.2.5.1.13.21	integer	0..65535		read-only	mandatory	
+essPrecipitationTwelveHours	1.3.6.1.4.1.1206.4.2.5.1.13.22	integer	0..65535		read-only	mandatory	
+essPrecipitation24Hours	1.3.6.1.4.1.1206.4.2.5.1.13.23	integer	0..65535		read-only	mandatory	
+essSolarRadiation	1.3.6.1.4.1.1206.4.2.5.1.14.24	integer	0..65535		read-only	mandatory	
+essTotalSun	1.3.6.1.4.1.1206.4.2.5.1.14.31	integer	0..1441		read-only	mandatory	
+essNtcipNum	1.3.6.1.4.1.1206.4.2.5.2.1.1	ipaddress			read-write	mandatory	
+essNtcipCategory	1.3.6.1.4.1.1206.4.2.5.2.1.2	integer		other=1 permanent=2 transportable=3 mobile=4	read-only	mandatory	
+essNtcipSiteDescription	1.3.6.1.4.1.1206.4.2.5.2.1.3	octets	0..255		read-write	mandatory	
+essReferenceHeight	1.3.6.1.4.1.1206.4.2.5.2.3.1	integer	-400..8001		read-only	mandatory	
+essPressureHeight	1.3.6.1.4.1.1206.4.2.5.2.3.2	integer	-1000..1001		read-only	mandatory	
+essWindSensorHeight	1.3.6.1.4.1.1206.4.2.5.2.3.3	integer	-1000..1001		read-only	mandatory	
+essSpotWindDirection	1.3.6.1.4.1.1206.4.2.5.2.4.1	integer	0..361		read-only	mandatory	
+essSpotWindSpeed	1.3.6.1.4.1.1206.4.2.5.2.4.2	integer	0..65535		read-only	mandatory	
+essWindSituation	1.3.6.1.4.1.1206.4.2.5.2.4.3	integer		other=1 unknown=2 calm=3 lightBreeze=4 moderateBreeze=5 strongBreeze=6 gale=7 moderateGale=8 strongGale=9 stormWinds=10 hurricaneForceWinds=11 gustyWinds=12	read-only	mandatory	
+essNumTemperatureSensors	1.3.6.1.4.1.1206.4.2.5.2.5.1	integer	0..255		read-only	mandatory	
+essTemperatureSensorIndex	1.3.6.1.4.1.1206.4.2.5.2.5.2.1.1	integer	1..255		read-only	mandatory	essTemperatureSensorIndex
+essTemperatureSensorHeight	1.3.6.1.4.1.1206.4.2.5.2.5.2.1.2	integer	-1000..1001		read-only	mandatory	essTemperatureSensorIndex
+essAirTemperature	1.3.6.1.4.1.1206.4.2.5.2.5.2.1.3	integer	-1000..1001		read-only	mandatory	essTemperatureSensorIndex
+essWetbulbTemp	1.3.6.1.4.1.1206.4.2.5.2.5.3	integer	-1000..1001		read-only	mandatory	
+essDewpointTemp	1.3.6.1.4.1.1206.4.2.5.2.5.4	integer	-1000..1001		read-only	mandatory	
+essMaxTemp	1.3.6.1.4.1.1206.4.2.5.2.5.5	integer	-1000..1001		read-only	mandatory	
+essMinTemp	1.3.6.1.4.1.1206.4.2.5.2.5.6	integer	-1000..1001		read-only	mandatory	
+essWaterDepth	1.3.6.1.4.1.1206.4.2.5.2.6.1	integer	0..65535		read-only	mandatory	
+essAdjacentSnowDepth	1.3.6.1.4.1.1206.4.2.5.2.6.2	integer	0..3001		read-only	mandatory	
+essRoadwaySnowDepth	1.3.6.1.4.1.1206.4.2.5.2.6.3	integer	0..3001		read-only	mandatory	
+essRoadwaySnowPackDepth	1.3.6.1.4.1.1206.4.2.5.2.6.4	integer	0..3001		read-only	mandatory	
+essPrecipYesNo	1.3.6.1.4.1.1206.4.2.5.2.6.5	integer		precip=1 noPrecip=2 error=3	read-only	mandatory	
+essPrecipSituation	1.3.6.1.4.1.1206.4.2.5.2.6.6	integer		other=1 unknown=2 noPrecipitation=3 unidentifiedSlight=4 unidentifiedModerate=5 unidentifiedHeavy=6 snowSlight=7 snowModerate=8 snowHeavy=9 rainSlight=10 rainModerate=11 rainHeavy=12 frozenPrecipitationSlight=13 frozenPrecipitationModerate=14 frozenPrecipitationHeavy=15	read-only	mandatory	
+essIceThickness	1.3.6.1.4.1.1206.4.2.5.2.6.7	integer	0..65535		read-only	mandatory	
+essPrecipitationStartTime	1.3.6.1.4.1.1206.4.2.5.2.6.8	integer	0..4294967295		read-only	mandatory	
+essPrecipitationEndTime	1.3.6.1.4.1.1206.4.2.5.2.6.9	integer	0..4294967295		read-only	mandatory	
+essCloudSituation	1.3.6.1.4.1.1206.4.2.5.2.7.1	integer		overcast=1 cloudy=2 partlyCloudy=3 mostlyClear=4 clear=5	read-only	mandatory	
+essVisibility	1.3.6.1.4.1.1206.4.2.5.2.8.1	integer	0..1000001		read-only	mandatory	
+essVisibilitySituation	1.3.6.1.4.1.1206.4.2.5.2.8.3	integer		other=1 unknown=2 clear=3 fogNotPatchy=4 patchyFog=5 blowingSnow=6 smoke=7 seaSpray=8 vehicleSpray=9 blowingDustOrSand=10 sunGlare=11 swarmsOfInsects=12	read-only	mandatory	
+numEssPavementSensors	1.3.6.1.4.1.1206.4.2.5.2.9.1	integer	0..255		read-only	mandatory	
+essPavementSensorIndex	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.1	integer	1..255		read-only	mandatory	essPavementSensorIndex
+essPavementSensorLocation	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.2	octets	0..255		read-write	mandatory	essPavementSensorIndex
+essPavementType	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.3	integer		other=1 unknown=2 asphalt=3 openGradedAsphalt=4 concrete=5 steelBridge=6 concreteBridge=7 asphaltOverlayBridge=8 timberBridge=9	read-write	mandatory	essPavementSensorIndex
+essPavementElevation	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.4	integer	-1000..1001		read-only	mandatory	essPavementSensorIndex
+essPavementExposure	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.5	integer	0..101		read-write	mandatory	essPavementSensorIndex
+essPavementSensorType	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.6	integer		other=1 contactPassive=2 contactActive=3 infrared=4 radar=5 vibrating=6 microwave=7	read-only	mandatory	essPavementSensorIndex
+essSurfaceStatus	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.7	integer		other=1 error=2 dry=3 traceMoisture=4 wet=5 chemicallyWet=6 iceWarning=7 iceWatch=8 snowWarning=9 snowWatch=10 absorption=11 dew=12 frost=13 absorptionAtDewpoint=14	read-only	mandatory	essPavementSensorIndex
+essSurfaceTemperature	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.8	integer	-1000..1001		read-only	mandatory	essPavementSensorIndex
+essPavementTemperature	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.9	integer	-1000..1001		read-only	mandatory	essPavementSensorIndex
+essSurfaceWaterDepth	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.10	integer	0..255		read-only	mandatory	essPavementSensorIndex
+essSurfaceSalinity	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.11	integer	0..65535		read-only	optional	essPavementSensorIndex
+essSurfaceConductivity	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.12	integer	0..65535		read-only	optional	essPavementSensorIndex
+essSurfaceFreezePoint	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.13	integer	-1000..1001		read-only	mandatory	essPavementSensorIndex
+essSurfaceBlackIceSignal	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.14	integer		other=1 noIce=2 blackIce=3 detectorError=4	read-only	mandatory	essPavementSensorIndex
+essPavementSensorError	1.3.6.1.4.1.1206.4.2.5.2.9.2.1.15	integer		other=1 none=2 noResponse=3 cutCable=4 shortCircuit=5 dirtyLens=6	read-only	mandatory	essPavementSensorIndex
+numEssSubSurfaceSensors	1.3.6.1.4.1.1206.4.2.5.2.9.3	integer	0..255		read-only	mandatory	
+essSubSurfaceSensorIndex	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.1	integer	1..255		read-only	mandatory	essSubSurfaceSensorIndex
+essSubSurfaceSensorLocation	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.2	octets	0..255		read-write	mandatory	essSubSurfaceSensorIndex
+essSubSurfaceType	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.3	integer		other=1 unknown=2 concrete=3 asphalt=4 openGradedAsphalt=5 gravel=6 clay=7 loam=8 sand=9 permafrost=10 variousAggregates=11 air=12	read-write	mandatory	essSubSurfaceSensorIndex
+essSubSurfaceSensorDepth	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.4	integer	0..1001		read-write	mandatory	essSubSurfaceSensorIndex
+essSubSurfaceTemperature	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.5	integer	-1000..1001		read-only	mandatory	essSubSurfaceSensorIndex
+essSubSurfaceMoisture	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.7	integer	0..101		read-only	mandatory	essSubSurfaceSensorIndex
+essSubSurfaceSensorError	1.3.6.1.4.1.1206.4.2.5.2.9.4.1.8	integer		other=1 none=2 noResponse=3 cutCable=4 shortCircuit=5	read-only	mandatory	essSubSurfaceSensorIndex
+essMobileFriction	1.3.6.1.4.1.1206.4.2.5.2.10.1	integer	0..101		read-only	mandatory	
+essMobileObservationGroundState	1.3.6.1.4.1.1206.4.2.5.2.10.2	integer		other=1 dry=2 moist=3 wet=4 flooded=5 frozen=6 glaze=7 dustySandy=8 veryDry=9 icy=10 patchyWetSnow=11 moderateWetSnowCover=12 fullWetSnowCover=13 patchyDrySnow=14 moderateDrySnowCover=15 fullDrySnowCover=16 driftingSnow=17 unknown=18	read-only	mandatory	
+essMobileObservationPavement	1.3.6.1.4.1.1206.4.2.5.2.10.3	integer		other=1 dry=2 wet=3 puddles=4 shallowStandingWater=5 shallowFlowingWater=6 deepStandingWater=7 deepFlowingWater=8 dustingFreshSnow=9 moderateFreshSnow=10 deepFreshSnow=11 plowedSnow=12 slush=13 packedSnowPatches=14 packedSnow=15 lightSnowDrifts=16 moderateSnowDrifts=17 heavySnowDrifts=18 frost=19 icePatches=20 moderatelyIcy=21 heavyIcing=22 blackIce=23 sheetIce=24 frozenSlush=25	read-only	mandatory	
+numEssTreatments	1.3.6.1.4.1.1206.4.2.5.2.11.1	integer	0..255		read-only	mandatory	
+essPavementTreatmentIndex	1.3.6.1.4.1.1206.4.2.5.2.11.2.1.1	integer	1..255		read-only	mandatory	essPavementTreatmentIndex
+essPaveTreatProductType	1.3.6.1.4.1.1206.4.2.5.2.11.2.1.2	integer		other=1 sand=2 dirt=3 gravel=4 cinders=5 water=6 enhancedSalts=7 naCl=8 caCl=9 mgCl=10 cMA=11 kAC=12 naFormate=13 naA=14	read-only	mandatory	essPavementTreatmentIndex
+essPaveTreatProductForm	1.3.6.1.4.1.1206.4.2.5.2.11.2.1.3	integer		other=1 dry=2 prewet=3 liquid=4	read-only	mandatory	essPavementTreatmentIndex
+essPercentProductMix	1.3.6.1.4.1.1206.4.2.5.2.11.2.1.4	integer	0..100		read-only	mandatory	essPavementTreatmentIndex
+essPaveTreatmentAmount	1.3.6.1.4.1.1206.4.2.5.2.11.3	integer	0..255		read-only	mandatory	
+essPaveTreatmentWidth	1.3.6.1.4.1.1206.4.2.5.2.11.4	integer	0..255		read-only	mandatory	
+essCO	1.3.6.1.4.1.1206.4.2.5.2.12.1	integer	0..255		read-only	mandatory	
+essCO2	1.3.6.1.4.1.1206.4.2.5.2.12.2	integer	0..65535		read-only	mandatory	
+essNO	1.3.6.1.4.1.1206.4.2.5.2.12.3	integer	0..255		read-only	mandatory	
+essNO2	1.3.6.1.4.1.1206.4.2.5.2.12.4	integer	0..255		read-only	mandatory	
+essSO2	1.3.6.1.4.1.1206.4.2.5.2.12.5	integer	0..65535		read-only	mandatory	
+essO3	1.3.6.1.4.1.1206.4.2.5.2.12.6	integer	0..255		read-only	mandatory	
+essPM10	1.3.6.1.4.1.1206.4.2.5.2.12.7	integer	0..65535		read-only	mandatory	
+essLatitude	1.3.6.1.4.1.1206.4.2.5.3.1	integer	-90000000..90000001		read-only	mandatory	
+essLongitude	1.3.6.1.4.1.1206.4.2.5.3.2	integer	-180000000..180000001		read-only	mandatory	
+essVehicleSpeed	1.3.6.1.4.1.1206.4.2.5.3.3	integer	0..255		read-only	mandatory	
+essVehicleBearing	1.3.6.1.4.1.1206.4.2.5.3.4	integer	0..361		read-only	mandatory	
+essOdometer	1.3.6.1.4.1.1206.4.2.5.3.5	counter			read-only	mandatory	
+globalSetIDParameter	1.3.6.1.4.1.1206.4.2.6.1.1	integer	0..65535		read-only	optional	
+globalMaxModules	1.3.6.1.4.1.1206.4.2.6.1.2	integer	0..255		read-only	mandatory	
+moduleNumber	1.3.6.1.4.1.1206.4.2.6.1.3.1.1	integer	1..255		read-only	mandatory	moduleNumber
+moduleDeviceNode	1.3.6.1.4.1.1206.4.2.6.1.3.1.2	oid			read-only	mandatory	moduleNumber
+moduleMake	1.3.6.1.4.1.1206.4.2.6.1.3.1.3	octets			read-only	mandatory	moduleNumber
+moduleModel	1.3.6.1.4.1.1206.4.2.6.1.3.1.4	octets			read-only	mandatory	moduleNumber
+moduleVersion	1.3.6.1.4.1.1206.4.2.6.1.3.1.5	octets			read-only	mandatory	moduleNumber
+moduleType	1.3.6.1.4.1.1206.4.2.6.1.3.1.6	integer		other=1 hardware=2 software=3	read-only	mandatory	moduleNumber
+dbCreateTransaction	1.3.6.1.4.1.1206.4.2.6.2.1	integer		normal=1 transaction=2 verifying=3 done=6	read-write	mandatory	
+dbErrorType	1.3.6.1.4.1.1206.4.2.6.2.2	integer		tooBig=1 noSuchName=2 badValue=3 readOnly=4 genError=5 updateError=6 noError=7	read-only	deprecated	
+dbErrorID	1.3.6.1.4.1.1206.4.2.6.2.3	oid			read-only	deprecated	
+dbTransactionID	1.3.6.1.4.1.1206.4.2.6.2.4	integer	0..255		read-write	deprecated	
+dbMakeID	1.3.6.1.4.1.1206.4.2.6.2.5	integer	0..255		read-only	deprecated	
+dbVerifyStatus	1.3.6.1.4.1.1206.4.2.6.2.6	integer		notDone=0 doneWithError=1 doneWithNoError=2	read-only	mandatory	
+dbVerifyError	1.3.6.1.4.1.1206.4.2.6.2.7	octets	0..255		read-only	mandatory	
+globalTime	1.3.6.1.4.1.1206.4.2.6.3.1	counter			read-write	mandatory	
+globalDaylightSaving	1.3.6.1.4.1.1206.4.2.6.3.2	integer		other=1 disableDST=2 enableUSDST=3	read-write	mandatory	
+maxTimeBaseScheduleEntries	1.3.6.1.4.1.1206.4.2.6.3.3.1	integer	0..65535		read-only	mandatory	
+timeBaseScheduleNumber	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.1	integer	1..65535		read-only	mandatory	timeBaseScheduleNumber
+timeBaseScheduleMonth	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.2	integer	0..65535		read-write	mandatory	timeBaseScheduleNumber
+timeBaseScheduleDay	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.3	integer	0..255		read-write	mandatory	timeBaseScheduleNumber
+timeBaseScheduleDate	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.4	integer	0..4294967295		read-write	mandatory	timeBaseScheduleNumber
+timeBaseScheduleDayPlan	1.3.6.1.4.1.1206.4.2.6.3.3.2.1.5	integer	1..255		read-write	mandatory	timeBaseScheduleNumber
+maxDayPlans	1.3.6.1.4.1.1206.4.2.6.3.3.3	integer	1..255		read-only	mandatory	
+maxDayPlanEvents	1.3.6.1.4.1.1206.4.2.6.3.3.4	integer	1..255		read-only	mandatory	
+dayPlanNumber	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.1	integer	1..255		read-only	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanEventNumber	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.2	integer	1..255		read-only	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanHour	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.3	integer	0..23		read-write	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanMinute	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.4	integer	0..59		read-write	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanActionNumberOID	1.3.6.1.4.1.1206.4.2.6.3.3.5.1.5	oid			read-write	mandatory	dayPlanNumber dayPlanEventNumber
+dayPlanStatus	1.3.6.1.4.1.1206.4.2.6.3.3.6	integer	0..255		read-only	mandatory	
+globalLocalTimeDifferential	1.3.6.1.4.1.1206.4.2.6.3.4	integer	-43200..43200		read-write	mandatory	
+maxEventLogConfigs	1.3.6.1.4.1.1206.4.2.6.4.1	integer	0..65535		read-only	mandatory	
+eventConfigID	1.3.6.1.4.1.1206.4.2.6.4.2.1.1	integer	1..65535		read-only	mandatory	eventConfigID
+eventConfigClass	1.3.6.1.4.1.1206.4.2.6.4.2.1.2	integer	1..255		read-write	mandatory	eventConfigID
+eventConfigMode	1.3.6.1.4.1.1206.4.2.6.4.2.1.3	integer		other=1 onChange=2 greaterThanValue=3 smallerThanValue=4 hysteresisBound=5 periodic=6	read-write	mandatory	eventConfigID
+eventConfigCompareValue	1.3.6.1.4.1.1206.4.2.6.4.2.1.4	integer			read-write	mandatory	eventConfigID
+eventConfigCompareValue2	1.3.6.1.4.1.1206.4.2.6.4.2.1.5	integer			read-write	mandatory	eventConfigID
+eventConfigCompareOID	1.3.6.1.4.1.1206.4.2.6.4.2.1.6	oid			read-write	mandatory	eventConfigID
+eventConfigLogOID	1.3.6.1.4.1.1206.4.2.6.4.2.1.7	oid			read-write	optional	eventConfigID
+eventConfigAction	1.3.6.1.4.1.1206.4.2.6.4.2.1.8	integer		other=1 disabled=2 log=3	read-write	optional	eventConfigID
+maxEventLogSize	1.3.6.1.4.1.1206.4.2.6.4.3	integer	0..65535		read-only	mandatory	
+eventLogClass	1.3.6.1.4.1.1206.4.2.6.4.4.1.1	integer	0..255		read-only	mandatory	eventLogClass eventLogNumber
+eventLogNumber	1.3.6.1.4.1.1206.4.2.6.4.4.1.2	integer	1..255		read-only	mandatory	eventLogClass eventLogNumber
+eventLogID	1.3.6.1.4.1.1206.4.2.6.4.4.1.3	integer	0..65535		read-only	mandatory	eventLogClass eventLogNumber
+eventLogTime	1.3.6.1.4.1.1206.4.2.6.4.4.1.4	counter			read-only	mandatory	eventLogClass eventLogNumber
+eventLogValue	1.3.6.1.4.1.1206.4.2.6.4.4.1.5	opaque			read-only	mandatory	eventLogClass eventLogNumber
+maxEventClasses	1.3.6.1.4.1.1206.4.2.6.4.5	integer	0..255		read-write	mandatory	
+eventClassNumber	1.3.6.1.4.1.1206.4.2.6.4.6.1.1	integer	1..255		read-only	mandatory	eventClassNumber
+eventClassLimit	1.3.6.1.4.1.1206.4.2.6.4.6.1.2	integer	0..255		read-write	mandatory	eventClassNumber
+eventClassClearTime	1.3.6.1.4.1.1206.4.2.6.4.6.1.3	counter			read-write	mandatory	eventClassNumber
+eventClassDescription	1.3.6.1.4.1.1206.4.2.6.4.6.1.4	octets			read-write	optional	eventClassNumber
+eventClassNumRowsInLog	1.3.6.1.4.1.1206.4.2.6.4.6.1.5	integer	0..255		read-only	mandatory	eventClassNumber
+communityNameAdmin	1.3.6.1.4.1.1206.4.2.6.5.1	octets	8..16		read-write	mandatory	
+communityNamesMax	1.3.6.1.4.1.1206.4.2.6.5.2	integer	1..255		read-only	mandatory	
+communityNameIndex	1.3.6.1.4.1.1206.4.2.6.5.3.1.1	integer	1..255		read-only	mandatory	communityNameIndex
+communityNameUser	1.3.6.1.4.1.1206.4.2.6.5.3.1.2	octets	6..16		read-write	mandatory	communityNameIndex
+communityNameAccessMask	1.3.6.1.4.1.1206.4.2.6.5.3.1.3	gauge			read-write	mandatory	communityNameIndex

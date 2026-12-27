@@ -29,6 +29,11 @@ type Object struct {
 	Writable bool
 	Optional bool     // STATUS optional or deprecated in the MIB
 	Index    []string // empty for a scalar
+
+	// What a device package may add, to show values to people.
+	Missing *int64  // the value that stands for "no reading"
+	Divisor float64 // of the number, to get to Unit
+	Unit    string
 }
 
 // Scalar reports whether there is just one of it.
@@ -197,5 +202,25 @@ func (o *Object) Show(v snmp.Value) string {
 			return fmt.Sprintf("%s (%d)", name, v.Int)
 		}
 	}
+	if !v.IsNumber() {
+		return v.String()
+	}
+	if o.Missing != nil && v.Int == *o.Missing {
+		return v.String() + " (no reading)"
+	}
+	if o.Unit != "" && o.Divisor == 1 {
+		return v.String() + " " + o.Unit
+	}
+	if o.Unit != "" {
+		return fmt.Sprintf("%s (%s %s)", v, strconv.FormatFloat(float64(v.Int)/o.Divisor, 'f', -1, 64), o.Unit)
+	}
 	return v.String()
+}
+
+// Hint says how to write a number that the object holds in a small unit.
+func (o *Object) Hint() string {
+	if o.Unit == "" || o.Divisor == 1 {
+		return ""
+	}
+	return fmt.Sprintf("; it is sent as %s times the value in %s", strconv.FormatFloat(o.Divisor, 'f', -1, 64), o.Unit)
 }

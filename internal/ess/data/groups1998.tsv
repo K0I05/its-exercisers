@@ -1,0 +1,42 @@
+# NTCIP 1204:1998 has conformance groups instead of numbered requirements.
+# Each row is one group, or one part of a group that is tested by itself.
+# Used by permission of AASHTO / ITE / NEMA.
+# section|what is checked|rule|level|objects|note|name
+# rule: M, O, or condition:M / condition:O. level: read, store (writes) or person.
+# objects: a table column is read in every row. ?name may be missing. !name belongs to the group, though the MIB calls it optional.
+# name: what the tests call it, and what -require accepts.
+1201|Configuration: modules in the station|M|read|?globalSetIDParameter globalMaxModules moduleNumber moduleDeviceNode moduleMake moduleModel moduleVersion moduleType||modules
+1201|Time management: clock and daylight saving|M|read|globalTime globalDaylightSaving ?globalLocalTimeDifferential||clock
+1201|Time management: set the clock|M|store|||setclock
+1201|Database management|O|person|dbCreateTransaction dbErrorType dbErrorID dbTransactionID dbMakeID dbVerifyStatus dbVerifyError|A transaction could replace the settings of the station, so the exerciser never starts one.|database
+1201|Timebase event schedule|O|read|maxTimeBaseScheduleEntries timeBaseScheduleNumber timeBaseScheduleMonth timeBaseScheduleDay timeBaseScheduleDate timeBaseScheduleDayPlan maxDayPlans maxDayPlanEvents dayPlanNumber dayPlanEventNumber dayPlanHour dayPlanMinute dayPlanActionNumberOID dayPlanStatus||schedule
+1201|Report: event log|O|read|maxEventLogConfigs eventConfigID eventConfigClass eventConfigMode eventConfigCompareValue eventConfigCompareValue2 eventConfigCompareOID eventConfigLogOID eventConfigAction maxEventLogSize maxEventClasses eventClassNumber eventClassLimit eventClassClearTime eventClassDescription eventClassNumRowsInLog||log
+1201|STMF: compact messages (STMP)|O|person||The exerciser speaks SNMP only.|stmp
+1201|PMPP: serial line with several devices|O|person||The exerciser works over a network, not over a serial line.|pmpp
+4.2.1|ESS configuration|M|read|essNtcipNum essNtcipCategory essNtcipSiteDescription essTypeofStation|Compare the values with the real station.|station
+4.2.1|ESS configuration: change the description|M|store|||description
+4.2.2|ESS location|M|read|essLatitude essLongitude essReferenceHeight|Compare the values with the real station.|location
+4.2.3|Pressure|O|read|essPressureHeight essAtmosphericPressure||pressure
+4.2.4|Wind data|O|read|essWindSensorHeight essAvgWindDirection essAvgWindSpeed essMaxWindGustSpeed essMaxWindGustDir||wind
+4.2.5|Mobile wind data|O|read|essWindSituation essSpotWindDirection essSpotWindSpeed||spotwind
+4.2.6|Basic temperature data|O|read|essNumTemperatureSensors essTemperatureSensorIndex essTemperatureSensorHeight essAirTemperature essMaxTemp essMinTemp||temperature
+4.2.7|Enhanced temperature data: humidity, wet bulb and dew point|O|read|essNumTemperatureSensors essTemperatureSensorIndex essTemperatureSensorHeight essAirTemperature essMaxTemp essMinTemp essRelativeHumidity essWetbulbTemp essDewpointTemp||humidity
+4.2.8|Basic precipitation data|O|read|essPrecipYesNo||precipitation
+4.2.9|Standard precipitation data: rate, start and end|O|read|essPrecipRate essPrecipitationStartTime essPrecipitationEndTime||preciprate
+4.2.10|Enhanced precipitation data: totals and situation|O|read|essPrecipRate essPrecipitationStartTime essPrecipitationEndTime essPrecipitationOneHour essPrecipitationThreeHours essPrecipitationSixHours essPrecipitationTwelveHours essPrecipitation24Hours essPrecipSituation||preciptotals
+4.2.11|Emerging precipitation data: snow, ice and water|O|read|essPrecipRate essPrecipitationStartTime essPrecipitationEndTime essPrecipitationOneHour essPrecipitationThreeHours essPrecipitationSixHours essPrecipitationTwelveHours essPrecipitation24Hours ?essWaterDepth essRoadwaySnowDepth essRoadwaySnowPackDepth ?essIceThickness essAdjacentSnowDepth essSnowfallAccumRate essPrecipSituation||snow
+4.2.12|Solar radiation|O|read|essSolarRadiation essTotalSun||radiation
+4.2.13|Visibility data|O|read|essVisibility essVisibilitySituation||visibility
+4.2.14|Standard pavement sensor data|O|read|numEssPavementSensors essPavementSensorIndex essPavementSensorLocation essPavementType essPavementElevation essPavementExposure essPavementSensorType essSurfaceStatus essSurfaceTemperature essPavementSensorError ?essSurfaceSalinity ?essSurfaceConductivity||pavement
+4.2.14|Standard pavement sensor data: change location, type and exposure|pavement:M|store|||pavementsettings
+4.2.15|Enhanced pavement sensor data|O|read|numEssPavementSensors essPavementSensorIndex essPavementSensorLocation essPavementType essPavementElevation essPavementExposure essPavementSensorType essSurfaceStatus essSurfaceTemperature essPavementSensorError !essPavementTemperature !essSurfaceWaterDepth !essSurfaceFreezePoint !essSurfaceBlackIceSignal||pavementplus
+4.2.16|Standard sub-surface sensor data|O|read|numEssSubSurfaceSensors essSubSurfaceSensorIndex essSubSurfaceSensorLocation essSubSurfaceType essSubSurfaceSensorDepth essSubSurfaceTemperature essSubSurfaceSensorError||subsurface
+4.2.16|Standard sub-surface sensor data: change location, type and depth|subsurface:M|store|||subsurfacesettings
+4.2.17|Enhanced sub-surface sensor data: moisture|O|read|numEssSubSurfaceSensors essSubSurfaceSensorIndex essSubSurfaceSensorLocation essSubSurfaceType essSubSurfaceSensorDepth essSubSurfaceTemperature essSubSurfaceSensorError !essSubSurfaceMoisture||subsurfaceplus
+4.2.18|Emerging mobile platform|mobile:O|read|essVehicleSpeed essVehicleBearing essOdometer essMobileFriction essSpotWindSpeed essSpotWindDirection||mobile
+4.2.19|Pavement treatment|O|read|numEssTreatments essPavementTreatmentIndex essPaveTreatProductType essPaveTreatProductForm essPercentProductMix essPaveTreatmentAmount essPaveTreatmentWidth||treatment
+4.2.20|Air quality|O|read|essCO essCO2 essNO essNO2 essSO2 essO3 essPM10||airquality
+4.2.21|Staffed station|staffed:O|read|essWindSituation ?essWaterDepth essRoadwaySnowDepth essRoadwaySnowPackDepth ?essIceThickness essAdjacentSnowDepth essPrecipSituation essCloudSituation essVisibilitySituation essMobileObservationGroundState essMobileObservationPavement||staffed
+RFC 1157|Exchange rules: any order and grouping|M|read|||exchange
+RFC 1157|Exchange rules: walk through every object|M|read|||walk
+RFC 1157|Exchange rules: refuse wrong values|M|store|||refuse

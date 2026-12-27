@@ -34,8 +34,8 @@ type Level int
 
 const (
 	Read    Level = iota // only reads
-	Store                // writes, but what the sign shows does not change
-	Display              // changes what the sign shows, for a moment
+	Store                // writes, but what the device shows does not change
+	Display              // changes what the device shows, for a moment
 	Person               // needs someone at the device, or could do harm
 )
 
@@ -51,7 +51,7 @@ func ParseLevel(s string) (Level, error) {
 
 // Options are the choices of the person who runs the test.
 type Options struct {
-	Device         string // kind of device, "dms"
+	Device         string // kind of device, "dms" or "ess"
 	Version        int
 	Address        string // host:port
 	Community      string
@@ -119,9 +119,12 @@ type Fact struct{ Name, Value string }
 
 // Report is everything about one run.
 type Report struct {
-	Title     string // "Message sign, NTCIP 1203 version 2"
+	Title     string // "Message sign"
+	Noun      string // what to call the device in a sentence: "sign"
 	Standard  string
 	Credit    []string
+	Notes     []string // how to read results of this kind of device
+	Limits    []string // what a test of this kind of device cannot tell
 	Options   Options
 	Started   time.Time
 	Finished  time.Time
@@ -159,11 +162,19 @@ type Run struct {
 	Progress  func(string)
 	Heartbeat string // an object every device has, to tell silence from a lost link
 
+	// RowCounts says which object holds the number of rows of a table, by
+	// the table's first index.
+	RowCounts map[string]string
+	// PartsAllowed means that a device may have some objects of an optional
+	// group without claiming the group.
+	PartsAllowed bool
+
 	findings map[string][]Finding
 	values   map[string]snmp.Value // every instance seen, by identifier
 	seenIn   map[string]int        // the exchange it was last seen in
 	walked   bool                  // values holds everything the device has
 	order    []snmp.OID            // instances in the order the walk met them
+	gaps     bool                  // the walk is known to have missed something
 	undo     []undo
 	lost     bool
 }
@@ -359,7 +370,10 @@ func (r *Run) rows(name string, index snmp.OID, limit int) []Row {
 				break
 			}
 		}
-		return rows
+		// One mistake in the walk should not look like many missing tables.
+		if len(rows) > 0 || !r.gaps {
+			return rows
+		}
 	}
 	at := under
 	for limit <= 0 || len(rows) < limit {
