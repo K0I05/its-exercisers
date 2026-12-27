@@ -34,26 +34,30 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; width: 70px; }
 
 <form id="form">
   <div class="two">
-    <label>Device <select name="Device"><option value="dms">Message sign (NTCIP 1203)</option></select></label>
-    <label>Version of the standard <select name="Version"><option value="1">Version 1 (1997)</option><option value="2" selected>Version 2</option><option value="3">Version 3</option></select></label>
+    <label>Device <select name="Device"><option value="dms">Message sign (NTCIP 1203)</option><option value="ess">Weather station (NTCIP 1204)</option></select></label>
+    <label>Version of the standard <select name="Version"></select></label>
     <label>Address <input type="text" name="Address" placeholder="10.0.0.5 or 10.0.0.5:161" autocomplete="off" required></label>
     <label>Community name <input type="text" name="Community" value="public" autocomplete="off"></label>
   </div>
   <fieldset>
     <legend>How far the test goes</legend>
-    <label class="choice"><input type="radio" name="Level" value="read" checked><span>Only read<span class="soft">Nothing on the sign is changed.</span></span></label>
-    <label class="choice"><input type="radio" name="Level" value="store"><span>Also store test messages and settings<span class="soft">Uses empty places only and cleans up after itself. What the sign shows stays the same.</span></span></label>
-    <label class="choice"><input type="radio" name="Level" value="display"><span>Also show test messages on the sign<span class="soft">The sign shows TEST, goes blank, and changes brightness for a few minutes, then gets its own message back. Do not use this on a sign that drivers can see.</span></span></label>
+    <label class="choice"><input type="radio" name="Level" value="read" checked><span>Only read<span class="soft">Nothing on the device is changed.</span></span></label>
+    <label class="choice"><input type="radio" name="Level" value="store">
+      <span data-for="dms">Also store test messages and settings<span class="soft">Uses empty places only and cleans up after itself. What the sign shows stays the same.</span></span>
+      <span data-for="ess">Also change settings for a moment<span class="soft">The description, the clock and the settings of pavement and sub-surface sensors, each put back right away. Readings and pavement treatment are left alone.</span></span></label>
+    <label class="choice" data-for="dms"><input type="radio" name="Level" value="display"><span>Also show test messages on the sign<span class="soft">The sign shows TEST, goes blank, and changes brightness for a few minutes, then gets its own message back. Do not use this on a sign that drivers can see.</span></span></label>
   </fieldset>
   <details>
     <summary>More settings</summary>
     <div class="two">
       <label>Community name for writing <span class="soft">When it is another one.</span><input type="text" name="WriteCommunity" autocomplete="off"></label>
       <label>Administrator's community name <span class="soft">Only to read the access settings.</span><input type="text" name="AdminCommunity" autocomplete="off"></label>
-      <label>Message number to test with <span class="soft">Has to be empty. Otherwise the last empty one is used.</span><input type="text" name="Slot" inputmode="numeric"></label>
-      <label>Options the sign must have <span class="soft">Requirement numbers or names such as fonts, graphics, schedule.</span><input type="text" name="Require"></label>
+      <label data-for="dms">Message number to test with <span class="soft">Has to be empty. Otherwise the last empty one is used.</span><input type="text" name="Slot" inputmode="numeric"></label>
+      <label>Options the device must have
+        <span class="soft" data-for="dms">Requirement numbers or names such as fonts, graphics, schedule.</span>
+        <span class="soft" data-for="ess">Sections or names such as wind, humidity, pavement, subsurface.</span><input type="text" name="Require"></label>
     </div>
-    <label>Values you expect <span class="soft">From the specification or the sign itself, one per line.</span><textarea name="Expect" placeholder="vmsSignWidthPixels = 128&#10;numFonts >= 4"></textarea></label>
+    <label>Values you expect <span class="soft">From the specification or the device itself, one per line.</span><textarea name="Expect"></textarea></label>
     <label class="choice"><input type="checkbox" name="Quick"><span>Quick<span class="soft">Does not read through every object. For slow connections.</span></span></label>
   </details>
   <button id="go">Start the test</button>
@@ -61,7 +65,7 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; width: 70px; }
 
 <div id="busy" class="panel" hidden>
   <p id="step" role="status"></p>
-  <button id="stop" class="plain" type="button">Stop and put the sign back</button>
+  <button id="stop" class="plain" type="button">Stop and put everything back</button>
 </div>
 <p id="error" class="bad" role="alert" hidden></p>
 <section id="result" class="panel" hidden>
@@ -90,7 +94,7 @@ async function look() {
   try { s = await (await fetch('/state')).json(); }
   catch { error('The program was closed. Start it again and reload this page.'); $('busy').hidden = true; return; }
   $('busy').hidden = !s.Running; $('go').disabled = s.Running;
-  $('step').textContent = s.Stopping ? 'Stopping, and putting the sign back.' : s.Step;
+  $('step').textContent = s.Stopping ? 'Stopping, and putting everything back.' : s.Step;
   $('stop').disabled = s.Stopping;
   error(s.Failure ? s.Failure[0].toUpperCase() + s.Failure.slice(1) : '');
   $('result').hidden = !s.Ready;
@@ -104,6 +108,23 @@ async function look() {
   }
   if (s.Running) setTimeout(look, 700); else watching = false;
 }
+// What the form offers for each kind of device.
+const devices = {
+  dms: { versions: [['1', 'Version 1 (1997)'], ['2', 'Version 2'], ['3', 'Version 3']], usual: '2', expect: 'vmsSignWidthPixels = 128\nnumFonts >= 4' },
+  ess: { versions: [['1', 'Version 1 (1998)']], usual: '1', expect: 'numEssPavementSensors = 4\nessNtcipCategory = permanent' },
+};
+function choose() {
+  const form = $('form').elements, name = form.Device.value, device = devices[name];
+  form.Version.replaceChildren(...device.versions.map(([value, text]) => new Option(text, value, value === device.usual, value === device.usual)));
+  form.Expect.placeholder = device.expect;
+  for (const e of document.querySelectorAll('[data-for]')) e.hidden = e.dataset.for !== name;
+  if (name !== 'dms') {
+    form.Slot.value = '';
+    if (form.Level.value === 'display') form.Level.value = 'read';
+  }
+}
+$('form').elements.Device.addEventListener('change', choose);
+choose();
 function watch() { if (!watching) { watching = true; look(); } }
 $('form').addEventListener('submit', async e => {
   e.preventDefault(); error('');

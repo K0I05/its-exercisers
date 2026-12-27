@@ -17,7 +17,7 @@ func load(t *testing.T, name string) *MIB {
 }
 
 func TestTables(t *testing.T) {
-	for name, want := range map[string]int{"1203v1": 193, "1203v2": 310, "1203v3": 325} {
+	for name, want := range map[string]int{"1203v1": 193, "1203v2": 310, "1203v3": 325, "1204v1": 152, "1204v1first": 153} {
 		m := load(t, name)
 		if len(m.Objects) != want {
 			t.Errorf("%s has %d objects, not %d", name, len(m.Objects), want)
@@ -66,8 +66,25 @@ func TestCheck(t *testing.T) {
 	}
 }
 
+func TestShow(t *testing.T) {
+	missing := int64(1001)
+	for _, x := range []struct {
+		unit    string
+		divisor float64
+		n       int64
+		want    string
+	}{
+		{"", 0, 215, "215"}, {"°C", 10, 215, "215 (21.5 °C)"}, {"°C", 10, -5, "-5 (-0.5 °C)"}, {"%", 1, 85, "85 %"}, {"°C", 10, 1001, "1001 (no reading)"},
+	} {
+		o := &Object{Name: "temperature", Type: "integer", Unit: x.unit, Divisor: x.divisor, Missing: &missing}
+		if got := o.Show(snmp.Int(x.n)); got != x.want {
+			t.Errorf("%d in %q is shown as %q, not %q", x.n, x.unit, got, x.want)
+		}
+	}
+}
+
 func TestPasswordsAreHidden(t *testing.T) {
-	for _, v := range []string{"1203v1", "1203v2", "1203v3"} {
+	for _, v := range []string{"1203v1", "1203v2", "1203v3", "1204v1", "1204v1first"} {
 		for _, o := range load(t, v).Objects {
 			if strings.HasPrefix(o.Name, "communityName") && o.Type == "octets" && strings.Contains(o.Show(snmp.Text("secret")), "secret") {
 				t.Errorf("%s: %s is shown", v, o.Name)

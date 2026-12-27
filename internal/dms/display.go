@@ -6,6 +6,7 @@ import (
 	"net"
 	"time"
 
+	"github.com/K0I05/its-exercisers/internal/exercise"
 	"github.com/K0I05/its-exercisers/internal/snmp"
 )
 
@@ -111,7 +112,7 @@ func (s *sign) display() {
 			return
 		}
 		if e.Err != nil {
-			s.Fail(keys, "%s got %s", sentence(what), e.Outcome())
+			s.Fail(keys, "%s got %s", exercise.Sentence(what), e.Outcome())
 			return
 		}
 		bad := false
@@ -121,19 +122,19 @@ func (s *sign) display() {
 				s.Fail(keys, "%s", fmt.Sprintf(format, a...))
 			}
 		}
-		check(e.Status == snmp.GenErr, "%s got %s, where genErr belongs", sentence(what), e.Outcome())
+		check(e.Status == snmp.GenErr, "%s got %s, where genErr belongs", exercise.Sentence(what), e.Outcome())
 		v := s.Values("dmsActivateMsgError", "shortErrorStatus", "dmsActivateErrorMsgCode", "dmsMsgTableSource")
 		got := v["dmsActivateMsgError"].Int
-		check(oneOf(got, reason...), "%s is refused, but dmsActivateMsgError is %d where %d belongs", sentence(what), got, reason[0])
+		check(oneOf(got, reason...), "%s is refused, but dmsActivateMsgError is %d where %d belongs", exercise.Sentence(what), got, reason[0])
 		if short, ok := v["shortErrorStatus"]; ok {
-			check(short.Int&messageError != 0, "%s is refused, but the message bit of shortErrorStatus is off", sentence(what))
+			check(short.Int&messageError != 0, "%s is refused, but the message bit of shortErrorStatus is off", exercise.Sentence(what))
 		}
 		if x, ok := v["dmsActivateErrorMsgCode"]; ok {
-			check(string(x.Bytes) == string(code), "%s is refused, but dmsActivateErrorMsgCode is %s and the request was %s", sentence(what), x, snmp.Hex(code))
+			check(string(x.Bytes) == string(code), "%s is refused, but dmsActivateErrorMsgCode is %s and the request was %s", exercise.Sentence(what), x, snmp.Hex(code))
 		}
-		check(string(v["dmsMsgTableSource"].Bytes) == string(o.row.id()), "%s is refused, but the message on the face changed", sentence(what))
+		check(string(v["dmsMsgTableSource"].Bytes) == string(o.row.id()), "%s is refused, but the message on the face changed", exercise.Sentence(what))
 		if !bad {
-			s.Pass(keys, "%s is refused, with the right reason, and the face stays as it is", sentence(what))
+			s.Pass(keys, "%s is refused, with the right reason, and the face stays as it is", exercise.Sentence(what))
 		}
 	}
 	refuse("3.6.5.4", fmt.Sprintf("a message with priority %d over one with run-time priority %d", stored-5, stored), stored-5, id, 3)

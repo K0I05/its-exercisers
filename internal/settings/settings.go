@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/K0I05/its-exercisers/internal/dms"
+	"github.com/K0I05/its-exercisers/internal/ess"
 	"github.com/K0I05/its-exercisers/internal/exercise"
 )
 
@@ -68,8 +69,10 @@ func Run(ctx context.Context, opt exercise.Options, progress func(string)) (*exe
 	switch opt.Device {
 	case "dms":
 		return dms.Test(ctx, opt, progress)
+	case "ess":
+		return ess.Test(ctx, opt, progress)
 	}
-	return nil, fmt.Errorf("there are no tests for device type %q yet; message signs are \"dms\"", opt.Device)
+	return nil, fmt.Errorf("there are no tests for device type %q yet; message signs are \"dms\" and weather stations \"ess\"", opt.Device)
 }
 
 // FileName suggests a name for the report.

@@ -34,17 +34,17 @@ func main() {
 func run(ctx context.Context, args []string) (failed bool, err error) {
 	f := flag.NewFlagSet("exerciser", flag.ContinueOnError)
 	f.Usage = func() {
-		fmt.Fprint(f.Output(), "exerciser                               opens a form in the browser\nexerciser -address 10.0.0.5 -version 2  tests a sign and writes a report\n\n")
+		fmt.Fprint(f.Output(), "exerciser                                           opens a form in the browser\nexerciser -address 10.0.0.5 -version 2              tests a message sign and writes a report\nexerciser -device ess -address 10.0.0.6 -version 1  tests a weather station\n\n")
 		f.PrintDefaults()
 	}
 	var opt exercise.Options
-	f.StringVar(&opt.Device, "device", "dms", "kind of device: dms (message sign)")
-	f.IntVar(&opt.Version, "version", 0, "version of the standard: 1, 2 or 3")
+	f.StringVar(&opt.Device, "device", "dms", "kind of device: dms (message sign) or ess (weather station)")
+	f.IntVar(&opt.Version, "version", 0, "version of the standard: 1, 2 or 3; weather stations only 1")
 	address := f.String("address", "", "address of the device, with :port when it is not 161")
 	f.StringVar(&opt.Community, "community", "public", "SNMP community name for reading")
 	f.StringVar(&opt.WriteCommunity, "write-community", "", "community name for writing, when it is another one")
 	f.StringVar(&opt.AdminCommunity, "admin-community", "", "administrator's community name, only to read the access settings")
-	write := f.Bool("write", false, "also store test messages, fonts and settings; the face stays as it is")
+	write := f.Bool("write", false, "also store test messages and settings, and put everything back; the face of a sign stays as it is")
 	display := f.Bool("display", false, "also show test messages on the sign; includes -write")
 	f.BoolVar(&opt.Quick, "quick", false, "do not walk through every object")
 	f.IntVar(&opt.WalkLimit, "walk-limit", 20000, "objects to read at most in that walk")
@@ -69,7 +69,7 @@ func run(ctx context.Context, args []string) (failed bool, err error) {
 		return false, web.Serve(ctx, *listen, *browser)
 	}
 	if opt.Version == 0 {
-		return false, errors.New("give the version of the standard with -version 1, 2 or 3")
+		return false, errors.New("give the version of the standard with -version 1, 2 or 3 (weather stations only 1)")
 	}
 	if opt.Address, err = settings.Address(*address); err != nil {
 		return false, err

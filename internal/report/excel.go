@@ -4,6 +4,7 @@ package report
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -25,16 +26,19 @@ var colors = map[exercise.Verdict][2]string{
 var meaning = map[exercise.Verdict]string{
 	exercise.Pass:          "Everything the program could check about it is right.",
 	exercise.Fail:          "Something the standard asks for is missing or wrong.",
-	exercise.NotSupported:  "The sign does not offer it, and the standard allows that. Your specification may still ask for it.",
-	exercise.NotTested:     "Needs a test that was not switched on, or a person at the sign. The explanation says which.",
-	exercise.NotApplicable: "It is about another kind of sign.",
+	exercise.NotSupported:  "The %s does not offer it, and the standard allows that. Your specification may still ask for it.",
+	exercise.NotTested:     "Needs a test that was not switched on, or a person at the %s. The explanation says which.",
+	exercise.NotApplicable: "It is about another kind of %s.",
 }
 
 var levels = map[exercise.Level]string{
-	exercise.Read:    "Reading only. Nothing on the sign was changed.",
-	exercise.Store:   "Reading, and storing test messages and settings. What the sign showed was not changed on purpose.",
-	exercise.Display: "Everything, including showing test messages on the sign.",
+	exercise.Read:    "Reading only. Nothing on the %s was changed.",
+	exercise.Store:   "Reading, and storing test values on the %s. They were put back afterwards.",
+	exercise.Display: "Everything, including showing test messages.",
 }
+
+// named puts the word for the device into a sentence that has a place for it.
+func named(text, noun string) string { return strings.ReplaceAll(text, "%s", noun) }
 
 type book struct {
 	*excelize.File
@@ -179,7 +183,7 @@ func (b *book) summary(r *exercise.Report, at map[int]int) {
 		b.check(b.SetRowHeight(s, row, 14*float64(1+len(value)/115)))
 		row++
 	}
-	say("This report is test evidence. It is not a certification, and passing does not prove that a sign meets every part of the standard.", "plain")
+	say("This report is test evidence. It is not a certification, and passing does not prove that a "+r.Noun+" meets every part of the standard.", "plain")
 	if r.Stopped != "" {
 		say("This test did not finish: "+r.Stopped+". What was not reached is marked as not tested.", "warn")
 	}
@@ -193,7 +197,7 @@ func (b *book) summary(r *exercise.Report, at map[int]int) {
 	fact("Address", r.Options.Address)
 	fact("Date", r.Started.Format("2 January 2006, 15:04 MST"))
 	fact("Duration", r.Finished.Sub(r.Started).Round(time.Second).String())
-	fact("How far the test went", levels[r.Options.Level])
+	fact("How far the test went", named(levels[r.Options.Level], r.Noun))
 	if len(r.Options.Require) > 0 {
 		fact("Required by you", strings.Join(r.Options.Require, ", "))
 	}
@@ -205,14 +209,14 @@ func (b *book) summary(r *exercise.Report, at map[int]int) {
 	for _, v := range exercise.Verdicts {
 		b.put(s, 1, row, string(v), string(v))
 		b.formula(s, 2, row, fmt.Sprintf("COUNTIF(Results!$D$%d:$D$%d,A%d)", first, last, row), r.Count(v), "number")
-		b.put(s, 3, row, meaning[v], "text")
+		b.put(s, 3, row, named(meaning[v], r.Noun), "text")
 		row++
 	}
 	b.put(s, 1, row, "Total", "totalname")
 	b.formula(s, 2, row, fmt.Sprintf("SUM(B%d:B%d)", start, row-1), len(r.Results), "total")
 	b.put(s, 3, row, "", "total")
 	row += 2
-	b.put(s, 1, row, "The sign", "section")
+	b.put(s, 1, row, "The "+r.Noun, "section")
 	row++
 	for _, f := range r.Facts {
 		fact(f.Name, f.Value)
@@ -246,7 +250,13 @@ func (b *book) formula(sheet string, col, row int, f string, value int, style st
 
 func (b *book) results(r *exercise.Report) map[int]int {
 	const s = "Results"
-	b.table(s, len(r.Results), column{"Number", 14}, column{"Requirement", 40}, column{"Needed", 24}, column{"Result", 15}, column{"Why", 90}, column{"Exchange", 10}, column{"The standard's own test cases", 34})
+	columns := []column{{"Number", 14}, {"Requirement", 40}, {"Needed", 24}, {"Result", 15}, {"Why", 90}, {"Exchange", 10}}
+	// Some standards have no test cases of their own.
+	cases := slices.ContainsFunc(r.Results, func(x exercise.Result) bool { return x.Cases != "" })
+	if cases {
+		columns = append(columns, column{"The standard's own test cases", 34})
+	}
+	b.table(s, len(r.Results), columns...)
 	at := map[int]int{}
 	for i, x := range r.Results {
 		row := i + 2
@@ -257,7 +267,9 @@ func (b *book) results(r *exercise.Report) map[int]int {
 		b.put(s, 4, row, string(x.Verdict), string(x.Verdict))
 		b.put(s, 5, row, x.Why, "text")
 		b.exchange(s, 6, row, x.Exchange)
-		b.put(s, 7, row, x.Cases, "text")
+		if cases {
+			b.put(s, 7, row, x.Cases, "text")
+		}
 	}
 	return at
 }
@@ -294,7 +306,7 @@ func (b *book) values(r *exercise.Report) {
 
 func (b *book) objects(r *exercise.Report) {
 	const s = "Objects"
-	b.table(s, len(r.Objects)+len(r.Unknown), column{"Object", 38}, column{"Object identifier", 36}, column{"On the sign", 14}, column{"Rows", 8}, column{"Example value", 44}, column{"Allowed by the standard", 50}, column{"Access in the standard", 22}, column{"Problem", 50})
+	b.table(s, len(r.Objects)+len(r.Unknown), column{"Object", 38}, column{"Object identifier", 36}, column{"On the " + r.Noun, 14}, column{"Rows", 8}, column{"Example value", 44}, column{"Allowed by the standard", 50}, column{"Access in the standard", 22}, column{"Problem", 50})
 	row := 2
 	for _, x := range r.Objects {
 		b.put(s, 1, row, x.Name, "text")
@@ -368,21 +380,23 @@ func (b *book) about(r *exercise.Report) {
 	b.printed(s)
 	b.check(b.SetColWidth(s, "A", "A", 130))
 	b.check(b.SetSheetView(s, 0, &excelize.ViewOptions{ShowGridLines: ptr(false)}))
-	lines := []struct{ text, style string }{
+	type line struct{ text, style string }
+	lines := []line{
 		{"How to read this report", "section"},
-		{"Results has one line for every requirement, Values the values that were read for each, Objects every object of the standard and whether the sign has it, and Exchanges every request that was sent with its answer. The exchange numbers link to that last sheet.", "plain"},
-		{"Numbers such as 3.5.1.1.1 are requirement numbers of the standard, and numbers such as C.3.1.1 its own test cases. Version 1 has no numbered requirements; there the number is the section of its conformance group. The test cases are those of version 03, also for the older versions, which have none of their own.", "plain"},
-		{"", "plain"},
-		{"What this program cannot tell", "section"},
-		{"It sees what the sign says, not what the sign does. Whether the right pixels light up, whether values match the real size of the sign, and whether faults are noticed needs a person.", "plain"},
-		{"A choice in the standard, such as one of several ways to color text, is reported way by way. Whether the sign offers enough of them is for your specification to say.", "plain"},
-		{"Passwords are left out of this report. Messages and addresses are in it, so look at it before you share it.", "plain"},
-		{"", "plain"},
-		{"Sources", "section"},
+		{"Results has one line for every requirement, Values the values that were read for each, Objects every object of the standard and whether the " + r.Noun + " has it, and Exchanges every request that was sent with its answer. The exchange numbers link to that last sheet.", "plain"},
 	}
-	for _, c := range r.Credit {
-		lines = append(lines, struct{ text, style string }{c, "plain"})
+	say := func(texts ...string) {
+		for _, t := range texts {
+			lines = append(lines, line{t, "plain"})
+		}
 	}
+	say(r.Notes...)
+	say("")
+	lines = append(lines, line{"What this program cannot tell", "section"})
+	say(r.Limits...)
+	say("Passwords are left out of this report. Addresses and texts of the "+r.Noun+" are in it, so look at it before you share it.", "")
+	lines = append(lines, line{"Sources", "section"})
+	say(r.Credit...)
 	for i, l := range lines {
 		b.put(s, 1, i+1, l.text, l.style)
 	}

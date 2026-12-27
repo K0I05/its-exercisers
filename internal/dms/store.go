@@ -447,9 +447,9 @@ func (s *sign) fontUnusable(index string) bool {
 // and then with a wrong one.
 func (s *sign) identity(p slot, key, what, multi string, code, reason int64) {
 	if o := s.define(p, fmt.Sprintf(multi, code), 7, 0); o.valid() {
-		s.Pass(key, "%s can be named together with its code", sentence(what))
+		s.Pass(key, "%s can be named together with its code", exercise.Sentence(what))
 	} else {
-		s.Fail(key, "%s named together with its own code %04X is %s", sentence(what), code, o)
+		s.Fail(key, "%s named together with its own code %04X is %s", exercise.Sentence(what), code, o)
 		return
 	}
 	switch o := s.define(p, fmt.Sprintf(multi, code^0x5555), 7, 0); {
@@ -458,7 +458,7 @@ func (s *sign) identity(p slot, key, what, multi string, code, reason int64) {
 	case o.syntax != reason:
 		s.Fail(key, "The sign refused %s named with a wrong code, but with the reason %s (%d) where %s (%d) belongs", what, syntaxNames[o.syntax], o.syntax, syntaxNames[reason], reason)
 	default:
-		s.Pass(key, "%s named with a wrong code is refused", sentence(what))
+		s.Pass(key, "%s named with a wrong code is refused", exercise.Sentence(what))
 	}
 }
 
@@ -478,13 +478,13 @@ func (s *sign) tagTest(p slot, t tag, multi string) {
 	case o.stuck != "":
 		s.Fail(t.keys, "Storing %s (%s) went wrong: %s", t.what, multi, o.stuck)
 	case o.syntax == 5 || o.syntax == 12 || o.syntax == 7:
-		s.Skip(t.keys, "%s does not fit on this sign (%s): %s", sentence(t.what), syntaxNames[o.syntax], multi)
+		s.Skip(t.keys, "%s does not fit on this sign (%s): %s", exercise.Sentence(t.what), syntaxNames[o.syntax], multi)
 	case o.syntax == 8:
-		s.Reject(t.keys, "%s needs a device this sign does not have: %s", sentence(t.what), multi)
+		s.Reject(t.keys, "%s needs a device this sign does not have: %s", exercise.Sentence(t.what), multi)
 	case declared == yes && o.syntax == 3:
 		s.Fail(t.keys+" 3.5.1.2.3.4", "dmsSupportedMultiTags lists the tag, but %s (%s) is %s", t.what, multi, o)
 	default:
-		s.Reject(t.keys, "%s is %s: %s", sentence(t.what), o, multi)
+		s.Reject(t.keys, "%s is %s: %s", exercise.Sentence(t.what), o, multi)
 	}
 }
 
@@ -499,71 +499,21 @@ func (s *sign) release() {
 		fmt.Sprintf("After notUsedReq the test message has status %d, where notUsed (1) belongs", st))
 }
 
-// change writes a new value, reads it back, and puts the old one back.
-func (s *sign) change(keys, name string, next func(old snmp.Value) snmp.Value) {
-	old, ok := s.Values(name)[name]
-	if !ok {
-		return
-	}
-	value := next(old)
-	how := "Changed"
-	if value.Equal(old) {
-		how = "Wrote the same value to"
-	}
-	o := s.MIB.Object(strings.SplitN(name, ".", 2)[0])
-	s.Later(name, s.Var(name, old))
-	if e := s.Set(s.Var(name, value)); !e.OK() {
-		s.Drop()
-		s.Reject(keys, "The sign does not let %s be set to %s (%s)", name, o.Show(value), e.Outcome())
-		return
-	}
-	now, _ := s.Values(name)[name]
-	if now.Equal(value) {
-		s.Pass(keys, "%s %s (%s to %s), read it back, and put the old value back", how, name, o.Show(old), o.Show(value))
-	} else {
-		s.Fail(keys, "Set %s to %s without an error, but it reads %s", name, o.Show(value), o.Show(now))
-	}
-	s.Set(s.Var(name, old))
-	if back, _ := s.Values(name)[name]; back.Equal(old) {
-		s.Drop()
-	}
-}
-
-func same(v snmp.Value) snmp.Value { return v }
-
-func up(most int64) func(snmp.Value) snmp.Value {
-	return func(v snmp.Value) snmp.Value {
-		if v.Int < most {
-			return snmp.Int(v.Int + 1)
-		}
-		return snmp.Int(v.Int - 1)
-	}
-}
-
-func either(a, b int64) func(snmp.Value) snmp.Value {
-	return func(v snmp.Value) snmp.Value {
-		if v.Int == a {
-			return snmp.Int(b)
-		}
-		return snmp.Int(a)
-	}
-}
-
 // settings changes settings that do not alter what the sign shows, each for
 // a moment.
 func (s *sign) settings() {
 	const base = "3.5.2.3.2."
 	if s.facts.is("vms") {
 		if s.v1() {
-			s.change(base+"2", "defaultBackgroundColor", same)
-			s.change(base+"2", "defaultForegroundColor", same)
+			s.Change(base+"2", "defaultBackgroundColor", exercise.Same)
+			s.Change(base+"2", "defaultForegroundColor", exercise.Same)
 		} else {
-			s.change(base+"2", "defaultBackgroundRGB", same)
-			s.change(base+"2", "defaultForegroundRGB", same)
+			s.Change(base+"2", "defaultBackgroundRGB", exercise.Same)
+			s.Change(base+"2", "defaultForegroundRGB", exercise.Same)
 		}
-		s.change(base+"3", "defaultFlashOn", up(20))
-		s.change(base+"3", "defaultFlashOff", up(20))
-		s.change(base+"4", "defaultFont", func(old snmp.Value) snmp.Value {
+		s.Change(base+"3", "defaultFlashOn", exercise.Up(20))
+		s.Change(base+"3", "defaultFlashOff", exercise.Up(20))
+		s.Change(base+"4", "defaultFont", func(old snmp.Value) snmp.Value {
 			for _, f := range s.Column("fontNumber", 0) {
 				if n := f.Value.Int; n > 0 && n != old.Int && !s.fontUnusable(f.Index.String()) {
 					return snmp.Int(n)
@@ -571,26 +521,26 @@ func (s *sign) settings() {
 			}
 			return old
 		})
-		s.change(base+"5", "defaultJustificationLine", either(3, 2))
-		s.change(base+"6", "defaultJustificationPage", either(2, 3))
-		s.change(base+"7", "defaultPageOnTime", up(100))
-		s.change(base+"7", "defaultPageOffTime", up(100))
-		s.change(base+"8", "defaultCharacterSet", same)
+		s.Change(base+"5", "defaultJustificationLine", exercise.Either(3, 2))
+		s.Change(base+"6", "defaultJustificationPage", exercise.Either(2, 3))
+		s.Change(base+"7", "defaultPageOnTime", exercise.Up(100))
+		s.Change(base+"7", "defaultPageOffTime", exercise.Up(100))
+		s.Change(base+"8", "defaultCharacterSet", exercise.Same)
 	}
-	s.change("3.5.1.6", "dmsCurrentSpeedLimit", same) // it may be on the face
-	s.change("3.5.1.7", "lowFuelThreshold", up(90))
-	s.change("3.5.2.6", "vmsPixelServiceDuration", up(100))
-	s.change("3.5.2.6", "vmsPixelServiceFrequency", up(1440))
-	s.change("3.5.2.6", "vmsPixelServiceTime", up(1440))
+	s.Change("3.5.1.6", "dmsCurrentSpeedLimit", exercise.Same) // it may be on the face
+	s.Change("3.5.1.7", "lowFuelThreshold", exercise.Up(90))
+	s.Change("3.5.2.6", "vmsPixelServiceDuration", exercise.Up(100))
+	s.Change("3.5.2.6", "vmsPixelServiceFrequency", exercise.Up(1440))
+	s.Change("3.5.2.6", "vmsPixelServiceTime", exercise.Up(1440))
 	const event = "3.5.2.3.5.1."
 	minutes := func(v snmp.Value) snmp.Value { return snmp.Int(max(v.Int, 59) + 1) }
-	s.change(event+"1 "+event+"2", "dmsShortPowerLossTime", up(65535))
-	s.change(event+"5", "dmsTimeCommLoss", minutes)
+	s.Change(event+"1 "+event+"2", "dmsShortPowerLossTime", exercise.Up(65535))
+	s.Change(event+"5", "dmsTimeCommLoss", minutes)
 	if p := s.usedSlot; p != nil {
 		if o := s.define(*p, testText, 7, 0); o.valid() {
 			code := func(snmp.Value) snmp.Value { return snmp.Octets(o.row.id()) }
 			for i, name := range []string{"dmsShortPowerRecoveryMessage", "dmsLongPowerRecoveryMessage", "dmsPowerLossMessage", "dmsResetMessage", "dmsCommunicationsLossMessage", "dmsEndDurationMessage"} {
-				s.change(fmt.Sprintf("%s%d", event, i+1), name, code)
+				s.Change(fmt.Sprintf("%s%d", event, i+1), name, code)
 			}
 		}
 	} else {
@@ -626,19 +576,8 @@ func (s *sign) controlMode() {
 
 // setClock writes the time the sign has, so that nothing changes.
 func (s *sign) setClock() {
-	const key = "H.2.2.1"
-	was, ok := s.Number("globalTime")
-	if !ok {
-		return
-	}
-	e := s.Set(s.Var("globalTime", snmp.Counter(was)))
-	if !e.OK() {
-		s.Fail(key, "Setting the clock to the time it already has got %s", e.Outcome())
-		return
-	}
-	now, _ := s.Number("globalTime")
-	s.Check(now >= was && now <= was+3, key, "The clock can be set (to the time it already had)", fmt.Sprintf("The clock was set to %d, and reads %d right after", was, now))
-	s.change("H.2.2.2", oIfHas(s, "controllerStandardTimeZone"), same)
+	s.SetClock("H.2.2.1")
+	s.Change("H.2.2.2", oIfHas(s, "controllerStandardTimeZone"), exercise.Same)
 }
 
 // scheduleTest stores a schedule for a month half a year away in rows that
@@ -674,12 +613,12 @@ func (s *sign) scheduleTest() {
 		}
 		old := s.Get(names...)
 		if !old.OK() {
-			s.Fail(key, "%s cannot be read together: %s", list(names), old.Outcome())
+			s.Fail(key, "%s cannot be read together: %s", exercise.List(names), old.Outcome())
 			return
 		}
-		s.Later(list(names), old.Received...)
+		s.Later(exercise.List(names), old.Received...)
 		if e := s.Set(g...); !e.OK() {
-			s.Fail(key, "Writing %s got %s", list(names), e.Outcome())
+			s.Fail(key, "Writing %s got %s", exercise.List(names), e.Outcome())
 			return
 		}
 		now := s.Get(names...)

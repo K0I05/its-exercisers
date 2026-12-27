@@ -4,9 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net"
-	"slices"
 	"strings"
-	"time"
 
 	"github.com/K0I05/its-exercisers/internal/exercise"
 	"github.com/K0I05/its-exercisers/internal/snmp"
@@ -63,12 +61,7 @@ func (s *sign) identify() {
 	}
 	fact("Beacons", show("dmsBeaconType"))
 	fact("Control mode at the start", show("dmsControlMode"))
-	for _, m := range s.Column("moduleMake", 4) {
-		row := m.Index.String()
-		w := s.Values("moduleModel."+row, "moduleVersion."+row)
-		text := func(x snmp.Value) string { return strings.Trim(x.String(), `"`) }
-		fact("Module "+row, strings.TrimSpace(text(m.Value)+" "+text(w["moduleModel."+row])+", version "+text(w["moduleVersion."+row])))
-	}
+	s.Modules()
 	for need, objects := range needs {
 		for _, o := range objects {
 			if n, ok := s.Number(oIfHas(s, o)); ok && (n > 0 || presenceIsEnough[need]) {
@@ -95,122 +88,6 @@ func oIfHas(s *sign, name string) string {
 func (s *sign) columnHas(name string) bool {
 	o := s.MIB.Object(name)
 	return o != nil && !o.Scalar() && len(s.Column(name, 1)) > 0
-}
-
-// walk reads every object the sign has.
-func (s *sign) walk() {
-	if s.Opt.Quick {
-		s.Skip("3.4.1.3", "The walk through every object was switched off")
-		return
-	}
-	steps, problem := s.Walk()
-	switch {
-	case problem != "":
-		s.Fail("3.4.1.3", "Asking for one object after another stopped after %d objects: %s", steps, problem)
-	case !s.Walked():
-		s.Skip("3.4.1.3", "The walk was cut off after %d objects, the limit that was set. Up to there every object was further on than the one before", steps)
-	default:
-		s.Pass("3.4.1.3", "Read %d object instances one after another, each further on than the one before, until the sign said there are no more", steps)
-	}
-}
-
-// scalarsInWalk checks that whatever answers to its name also turns up in
-// the walk.
-func (s *sign) scalarsInWalk() {
-	if !s.Walked() {
-		return
-	}
-	var names, hidden []string
-	for _, o := range s.MIB.Objects {
-		if o.Scalar() {
-			names = append(names, o.Name)
-		}
-	}
-	for n := range s.Values(names...) {
-		if len(s.Column(n, 1)) == 0 {
-			hidden = append(hidden, n)
-		}
-	}
-	slices.Sort(hidden)
-	if len(hidden) > 0 {
-		s.Fail("3.4.1.3", "The walk skipped objects that can be read by name: %s", list(hidden))
-	}
-}
-
-// protocol checks how the sign deals with requests in general.
-func (s *sign) protocol() {
-	const key = "3.4.1.1"
-	unknown := s.MIB.Object("dmsSignType").OID[:9].Append(3, 250, 1, 0)
-	known := s.OID("dmsSignType")
-	e := s.Client.Get(s.Ctx, known, unknown)
-	switch {
-	case e.Err != nil:
-		s.Fail(key, "A request for an object that does not exist got %s", e.Outcome())
-	case e.Status == snmp.NoSuchName && e.Index == 2:
-		s.Pass(key, "An object that does not exist is refused with noSuchName, and the error points at the right one")
-	case e.Status == snmp.NoError:
-		s.Fail(key, "The sign gave a value (%s) for an object that does not exist", e.Received[1].Value)
-	default:
-		s.Fail(key, "An object that does not exist got %s, where SNMP asks for noSuchName for item 2", e.Outcome())
-	}
-	// Values that stay the same, asked for one by one, together, and
-	// together in the opposite order.
-	var names []string
-	single := s.Values("dmsSignType", "dmsBeaconType", "dmsSignHeight", "dmsSignWidth", "vmsSignHeightPixels", "numFonts", "dmsNumPermanentMsg", "dmsMaxChangeableMsg", "globalMaxModules")
-	for n := range single {
-		names = append(names, n)
-	}
-	slices.Sort(names)
-	for _, how := range []string{"together", "in the opposite order"} {
-		e := s.Get(names...)
-		if !e.OK() {
-			s.Fail(key, "Reading %d objects %s got %s, though each can be read by itself", len(names), how, e.Outcome())
-			break
-		}
-		for i, n := range names {
-			if !e.Received[i].Value.Equal(single[n]) {
-				s.Fail(key, "%s is %s when read %s, and %s by itself", n, e.Received[i].Value, how, single[n])
-			}
-		}
-		slices.Reverse(names)
-	}
-	if !s.Failed(key) {
-		s.Pass(key, "%d objects from different parts of the standard give the same values one by one, together, and in the opposite order", len(names))
-	}
-}
-
-// speed looks back at how fast every answer came. The standard asks for one
-// second.
-func (s *sign) speed() {
-	var slow, answered, again int
-	var worst, total time.Duration
-	for _, e := range s.Report.Exchanges {
-		if e.Err != nil {
-			continue
-		}
-		answered++
-		total += e.Duration
-		worst = max(worst, e.Duration)
-		if e.Attempts > 1 {
-			again++
-		}
-		if e.Duration > time.Second {
-			slow++
-		}
-	}
-	if answered == 0 {
-		return
-	}
-	text := fmt.Sprintf("%d requests, answered in %d ms on average and %d ms at most", answered, (total / time.Duration(answered)).Milliseconds(), worst.Milliseconds())
-	s.Report.Facts = append(s.Report.Facts, exercise.Fact{Name: "Response time", Value: text})
-	if again > 0 {
-		s.Report.Facts = append(s.Report.Facts, exercise.Fact{Name: "Asked again", Value: fmt.Sprintf("%d requests got no answer the first time", again)})
-	}
-	if slow > 0 {
-		s.Fail("3.4.1.1", "%d of %d answers took longer than the 1 second the standard allows, the slowest %d ms. A slow connection counts in this too", slow, answered, worst.Milliseconds())
-	} else {
-		s.Pass("3.4.1.1", "Every answer came within the 1 second the standard allows, the slowest in %d ms", worst.Milliseconds())
-	}
 }
 
 func (s *sign) minimum(key, object string, least int64, what string) {
@@ -791,21 +668,9 @@ func checkCurve(rows []curveRow, levels, most int64) string {
 // clock checks that time runs, and compares it with this computer.
 func (s *sign) clock() {
 	const key = "H.2.2.4"
-	first, ok := s.Number("globalTime")
-	if !ok {
+	if _, ok := s.ClockRuns(key); !ok {
 		return
 	}
-	began := time.Now()
-	select {
-	case <-s.Ctx.Done():
-	case <-time.After(3 * time.Second):
-	}
-	second, _ := s.Number("globalTime")
-	passed := time.Since(began).Seconds()
-	s.Check(abs(second-first-int64(passed)) <= 1, key, fmt.Sprintf("The clock went %d seconds further in %.0f seconds", second-first, passed),
-		fmt.Sprintf("The clock went %d seconds further in %.0f seconds", second-first, passed))
-	off := time.Until(time.Unix(second, 0)).Round(time.Second)
-	s.Report.Facts = append(s.Report.Facts, exercise.Fact{Name: "Clock", Value: fmt.Sprintf("%s UTC, %s away from the clock of the computer that ran the test", time.Unix(second, 0).UTC().Format("2006-01-02 15:04:05"), max(off, -off))})
 	v := s.Values("globalTime", "controllerLocalTime", "controllerStandardTimeZone")
 	local, ok := v["controllerLocalTime"]
 	if !ok {
